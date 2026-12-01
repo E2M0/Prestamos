@@ -3,7 +3,7 @@
 ## 1. Arquitectura
 
 ```
-Navegador (React) ──/api──► Vite (proxy) ──► PHP (router) ──► Controlador ──► Servicio ──► Modelo ──► SQL Server
+Navegador (React) ──/api──► Vite (proxy) ──► PHP (router) ──► Controlador ──► Servicio ──► Modelo ──► SQL Server (main) / MySQL (Host)
 ```
 
 - **Front controller:** `backend/public/index.php` carga la configuración, el autoload simple (clases por carpeta), el
@@ -17,19 +17,21 @@ Navegador (React) ──/api──► Vite (proxy) ──► PHP (router) ──
 - **Sesión:** cookie `HttpOnly` y `SameSite=Lax`; los datos del usuario viven en el servidor; `session_regenerate_id` al iniciar sesión.
 - **CORS:** orígenes permitidos en `config.php`. En desarrollo el proxy de Vite evita depender de CORS.
 
-## 2. Modelo de datos (SQL Server)
+## 2. Modelo de datos
+
+La rama `main` usa SQL Server y la rama `Host` (publicada en el hosting) usa MySQL / MariaDB; el modelo es el mismo. Las diferencias de motor están solo en `Database.php`, los modelos y los scripts de `database/`.
 
 | Módulo | Tablas |
 |---|---|
 | Seguridad | `usuarios` |
-| Catálogos | `tipos_documento`, `nacionalidades`, `tipos_prestamo`, `tipos_plazo`, `tipos_amortizacion` |
+| Catálogos | `tipos_documento`, `nacionalidades`, `tipos_prestamo`, `tipos_plazo`, `tipos_amortizacion`, `reglas_negocio` (límites configurables) |
 | Clientes | `clientes` (toda persona registrada: `es_cliente = 1` puede recibir préstamos; `0` es solo garante), `clientes_telefonos`, `clientes_familiares`, `clientes_laborales`, `clientes_referencias`, `clientes_garantes` |
 | Préstamos | `prestamos`, `prestamos_cuotas` |
 | Recibos | `recibos_ingreso`, `recibos_ingreso_detalle` |
 | Renovación | `renovaciones`, `renovaciones_detalle` |
 
 Integridad: llaves primarias y foráneas, `UNIQUE` en documentos y números (`PR-000001`, `RC-000001` salen de las secuencias
-`seq_prestamo` y `seq_recibo`), y restricciones `CHECK` en estados, importes no negativos y coherencia (por ejemplo,
+`seq_prestamo` y `seq_recibo` en SQL Server; en MySQL, de la tabla `secuencias`), y restricciones `CHECK` en estados, importes no negativos y coherencia (por ejemplo,
 `valor_cuota = capital + interés + seguro + gasto`, `monto_recibido = suma de sus componentes`, lo pagado de cada
 componente ≤ su total). Las tablas de movimiento guardan usuario y fecha de creación (auditoría básica).
 
@@ -54,6 +56,10 @@ para que el redondeo de la coma flotante nunca altere un total.
 
 Las decisiones que el enunciado no fija están en `docs/SUPUESTOS.md`.
 
+Reglas de crédito del cliente: el límite de crédito debe estar entre RD$ 5,000 y RD$ 10,000,000 y la clasificación debe corresponder
+al límite (A: más de 1,000,000; B: más de 100,000 hasta 1,000,000; C: hasta 100,000). Se validan en React y PHP, y la base las refuerza con `CHECK`.
+Las referencias personales (0 a 3) y los familiares son opcionales; si se llena una fila, nombre y teléfono son obligatorios.
+
 ## 4. Transacciones
 
 `Database::transaccion(callable)` hace `beginTransaction`, `commit` y `rollback` ante cualquier excepción.
@@ -65,7 +71,7 @@ Se usa en las tres operaciones multi-tabla:
 | Aplicar recibo | préstamo bloqueado → cuotas modificadas/eliminadas/generadas → recibo + detalle → capital pendiente y estado |
 | Renovación | clientes y préstamos bloqueados → por cada préstamo anterior: cuotas, recibo y estado «Renovado» → préstamo nuevo con sus cuotas → renovación y detalle |
 
-Los bloqueos (`UPDLOCK, HOLDLOCK`) evitan que dos usuarios cobren el mismo préstamo a la vez; los préstamos se bloquean siempre
+Los bloqueos (`UPDLOCK, HOLDLOCK` en SQL Server; `FOR UPDATE` en MySQL) evitan que dos usuarios cobren el mismo préstamo a la vez; los préstamos se bloquean siempre
 en orden de id para evitar bloqueos cruzados.
 
 ## 5. API
@@ -102,9 +108,9 @@ Todas las rutas (salvo `ping`, `salud` y `login`) requieren sesión. Respuesta: 
 ## 7. Seguridad
 
 Consultas preparadas en todo el backend; contraseñas con `password_hash`; cookie `HttpOnly`; `config.php` fuera de Git; errores
-internos solo en el log; validación del lado del servidor aunque ya exista en React. Pendiente al publicar: HTTPS y cookie
-`secure`, contraseñas nuevas y orígenes CORS reales.
+internos solo en el log; validación del lado del servidor aunque ya exista en React. Al publicar con HTTPS se activa la cookie
+`secure`, se cambian las contraseñas iniciales y se configuran los orígenes CORS reales.
 
 ## 8. Pruebas
 
-Ver `docs/PLAN_DE_PRUEBAS.md`. Las pruebas automatizadas están en `tests/` (`php tests/ejecutar.php`).
+Las pruebas automatizadas están en `tests/` y se ejecutan con `php tests/ejecutar.php` (cálculo de amortizaciones, pagos, cancelaciones, reglas de negocio y reglas de crédito; no necesitan base de datos).

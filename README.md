@@ -108,7 +108,7 @@ Cálculo de amortizaciones, pagos y cancelaciones, límites de cuotas, reglas de
 php tests/ejecutar.php
 ```
 
-Termina con código 0 si todo pasa. Ver `docs/PLAN_DE_PRUEBAS.md`.
+Termina con código 0 si todo pasa.
 
 ## Publicación en hosting (rama `Host`)
 
@@ -146,9 +146,8 @@ docs/                     documentación (ver abajo)
 | [`docs/MANUAL_USUARIO.md`](docs/MANUAL_USUARIO.md) | Cómo usar cada módulo |
 | [`docs/MANUAL_TECNICO.md`](docs/MANUAL_TECNICO.md) | Arquitectura, modelo de datos, API, transacciones, seguridad |
 | [`docs/SUPUESTOS.md`](docs/SUPUESTOS.md) | Reglas no especificadas en el enunciado y decisiones tomadas |
-| [`docs/PLAN_DE_PRUEBAS.md`](docs/PLAN_DE_PRUEBAS.md) | Pruebas automatizadas y lista de pruebas manuales |
-| [`docs/GUIA_DEFENSA.md`](docs/GUIA_DEFENSA.md) | Preguntas probables y cómo responderlas |
-| [`docs/REGISTRO.md`](docs/REGISTRO.md) | Estado de cada etapa y funcionalidad |
+| [`docs/PUBLICAR_EN_HOSTING.md`](docs/PUBLICAR_EN_HOSTING.md) | Publicación en el hosting (rama `Host`) |
+| [`docs/REGISTRO.md`](docs/REGISTRO.md) | Funcionalidades del sistema y cómo se verificaron |
 
 ## Limitaciones conocidas
 
