@@ -30,7 +30,7 @@ export default function PanelCuenta({ cuenta, onAbrirRecibo }) {
 
   return (
     <>
-      <SeccionForm titulo="1. Préstamo" descripcion="Datos actuales; la mora se calcula al día de hoy.">
+      <SeccionForm titulo="Préstamo">
         <div className="resumen-cliente">
           <div className="resumen-cliente__nombre">
             <UserRound size={18} />
@@ -49,7 +49,7 @@ export default function PanelCuenta({ cuenta, onAbrirRecibo }) {
         </div>
       </SeccionForm>
 
-      <SeccionForm titulo="2. Cuotas" descripcion={p.codigo === 'FIJO' ? 'Saldo fijo: cada cuota nace al saldarse la anterior.' : undefined}>
+      <SeccionForm titulo="Cuotas">
         {cuotas.length ? (
           <div className="tabla__contenedor--corta">
             <Tabla columnas={COLUMNAS_CUOTAS} filas={cuotas} claveFila="numero" />
@@ -59,11 +59,11 @@ export default function PanelCuenta({ cuenta, onAbrirRecibo }) {
         )}
       </SeccionForm>
 
-      <SeccionForm titulo="Recibos anteriores" descripcion="Doble clic sobre un recibo para verlo o reimprimirlo.">
+      <SeccionForm titulo="Recibos anteriores">
         {historial.length ? (
           <Tabla columnas={columnasHistorial} filas={historial} onDobleClic={(h) => onAbrirRecibo(h.id)} />
         ) : (
-          <EstadoVacio compacto titulo="Aún no hay recibos" texto="Los pagos que registre aparecerán aquí." />
+          <EstadoVacio compacto titulo="Aún no hay recibos" />
         )}
       </SeccionForm>
     </>

@@ -119,10 +119,7 @@ export default function TiposPrestamo() {
         {esEdicion && <Etiqueta estado={tipo.estado} />}
       </div>
 
-      <SeccionForm
-        titulo="Datos del tipo de préstamo"
-        descripcion="Sirve para clasificar los préstamos al aperturarlos. Un tipo inactivo no se puede elegir en préstamos nuevos."
-      >
+      <SeccionForm titulo="Datos del tipo de préstamo">
         <CamposTipoPrestamo
           prefijoId="tipo"
           valor={tipo}

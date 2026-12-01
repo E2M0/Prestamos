@@ -42,7 +42,7 @@ final class CorreoService
             if ($logo !== null) {
                 $correo->addEmbeddedImage($logo, 'logo', 'logo.png');
             }
-            $correo->Body = $this->html($recibo, $logo !== null);
+            $correo->Body = ($recibo['formato'] ?? 'A4') === 'POS80' ? $this->htmlPos80($recibo) : $this->html($recibo, $logo !== null);
             $correo->AltBody = 'Recibo ' . $recibo['numero'] . ' por RD$ ' . number_format($recibo['monto'], 2) . '.';
             $correo->send();
         } catch (Throwable $e) {
@@ -60,6 +60,42 @@ final class CorreoService
             }
         }
         return null;
+    }
+
+    /** Correo con el diseño del recibo POS 80 mm: una sola columna angosta tipo ticket, sin logo. */
+    private function htmlPos80(array $r): string
+    {
+        $h = fn(string $t) => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
+        $m = fn(float $v) => 'RD$ ' . number_format($v, 2);
+        $tipos = ['normal' => 'Pago normal', 'abono_capital' => 'Abono a capital', 'solo_mora' => 'Pago de mora'];
+        $fecha = ($ts = strtotime((string) $r['fecha'])) ? date('d/m/Y h:i a', $ts) : (string) $r['fecha'];
+        $linea = fn(string $a, string $b, bool $negrita = false) => '<tr><td style="padding:2px 0;font-size:12px' . ($negrita ? ';font-weight:bold' : '') . '">' . $h($a)
+            . '</td><td style="padding:2px 0;font-size:12px;text-align:right' . ($negrita ? ';font-weight:bold' : '') . '">' . $h($b) . '</td></tr>';
+        $separador = '<tr><td colspan="2" style="border-top:1px dashed #6b7280;font-size:0;line-height:0;padding:3px 0">&nbsp;</td></tr>';
+
+        $filas = $linea('Recibo N.º', $r['numero']) . $linea('Fecha', $fecha) . $separador
+            . $linea('Cliente', $r['cliente']) . $linea('Documento', $r['numeroDocumento'])
+            . $linea('Préstamo', $r['prestamoNumero']) . $linea('Tipo de pago', $tipos[$r['tipoPago']] ?? $r['tipoPago']) . $separador;
+        foreach ($r['detalle'] as $d) {
+            $total = $d['mora'] + $d['interes'] + $d['seguro'] + $d['gasto'] + $d['capital'];
+            $filas .= $linea($d['cuotaNumero'] === null ? 'Abono a capital' : 'Cuota ' . $d['cuotaNumero'], $m((float) $total));
+        }
+        $filas .= $separador;
+        foreach ([['Mora', 'totalMora'], ['Interés', 'totalInteres'], ['Seguro', 'totalSeguro'], ['Gasto de cierre', 'totalGasto'], ['Capital', 'totalCapital']] as [$etq, $k]) {
+            if ($r[$k] > 0) {
+                $filas .= $linea($etq, $m((float) $r[$k]));
+            }
+        }
+        $filas .= $separador . $linea('TOTAL PAGADO', $m((float) $r['monto']), true) . $linea('Balance restante', $m((float) $r['balancePosterior']));
+        $lema = $r['empresaLema'] !== '' ? '<div style="font-size:11px;text-transform:uppercase">' . $h($r['empresaLema']) . '</div>' : '';
+
+        return '<div style="background:#f6f7f9;padding:16px 8px;font-family:\'Courier New\',Courier,monospace;color:#111827">'
+            . '<table role="presentation" width="302" cellpadding="0" cellspacing="0" style="width:302px;max-width:100%;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb"><tr><td style="padding:14px">'
+            . '<div style="text-align:center"><div style="font-size:15px;font-weight:bold">' . $h($r['empresa']) . '</div>' . $lema
+            . '<div style="font-size:12px;margin-top:4px;font-weight:bold">RECIBO DE PAGO</div></div>'
+            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' . $filas . '</table>'
+            . '<div style="margin-top:10px;text-align:center;font-size:11px">Atendido por: ' . $h($r['cajero']) . '<br>¡Gracias por su puntualidad y confianza!</div>'
+            . '</td></tr></table></div>';
     }
 
     /** Correo con el mismo diseño del recibo A4: tablas y estilos en línea (los clientes de correo no admiten CSS externo). */

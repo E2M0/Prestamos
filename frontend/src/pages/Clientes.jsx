@@ -46,7 +46,7 @@ const FILTROS = [
   },
 ]
 
-// Pestañas del formulario (cada una agrupa secciones que se siguen numerando como en el enunciado).
+// Pestañas del formulario; cada una agrupa sus secciones.
 const PESTANAS = [
   { id: 'general', titulo: 'Datos generales' },
   { id: 'contacto', titulo: 'Teléfonos y crédito' },
@@ -243,7 +243,7 @@ function FormularioClientes({ catalogos }) {
           />
 
           <PanelPestana id="general" activa={pestana}>
-          <SeccionForm titulo="1. Datos generales">
+          <SeccionForm titulo="Datos generales">
             <CamposPersona
               prefijoId="cliente"
               valor={form}
@@ -254,14 +254,14 @@ function FormularioClientes({ catalogos }) {
             />
           </SeccionForm>
 
-          <SeccionForm titulo="2. Dirección" descripcion="Dónde vive y cómo llegar.">
+          <SeccionForm titulo="Dirección">
             <CamposDireccion prefijoId="cliente" valor={form} onCambio={cambiar} errores={errores} />
           </SeccionForm>
 
           </PanelPestana>
 
           <PanelPestana id="contacto" activa={pestana}>
-          <SeccionForm titulo="3. Teléfonos" descripcion="Uno o varios; marque uno como principal.">
+          <SeccionForm titulo="Teléfonos">
             <EditorTelefonos
               prefijoId="cliente"
               telefonos={form.telefonos}
@@ -271,7 +271,7 @@ function FormularioClientes({ catalogos }) {
             />
           </SeccionForm>
 
-          <SeccionForm titulo="4. Datos crediticios">
+          <SeccionForm titulo="Datos crediticios">
             <div className="rejilla">
               <Campo
                 id="cliente-limiteCredito"
@@ -310,7 +310,7 @@ function FormularioClientes({ catalogos }) {
           </PanelPestana>
 
           <PanelPestana id="extras" activa={pestana}>
-          <SeccionForm titulo="6. Familiares (opcional)" descripcion="Un familiar cercano y uno que no viva con el cliente.">
+          <SeccionForm titulo="Familiares (opcional)">
             <BloqueFamiliar
               clave="cercano"
               titulo="Familiar cercano"
@@ -328,13 +328,13 @@ function FormularioClientes({ catalogos }) {
           </SeccionForm>
 
 
-          <SeccionForm titulo="8. Referencias personales (opcional)" descripcion="Hasta tres referencias, cada una con nombre y teléfono.">
+          <SeccionForm titulo="Referencias personales (opcional)">
             <ListaReferencias referencias={form.referencias} onCambio={(referencias) => cambiar({ referencias })} errores={errores} />
           </SeccionForm>
           </PanelPestana>
 
           <PanelPestana id="laboral" activa={pestana}>
-          <SeccionForm titulo="7. Datos laborales">
+          <SeccionForm titulo="Datos laborales">
             <CamposLaborales
               prefijoId="cliente"
               valor={form.laboral}

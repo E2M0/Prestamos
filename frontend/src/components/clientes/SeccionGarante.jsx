@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Pencil, Search, X } from 'lucide-react'
 import { buscarPersona } from '../../services/clienteService'
 import { garanteVacio, personaDeDetalle, subErrores } from '../../utils/clienteForm'
@@ -75,7 +75,7 @@ export default function SeccionGarante({ garante, onCambio, errores, catalogos, 
   }
 
   return (
-    <SeccionForm titulo="5. Garante" descripcion="Obligatorio. Busque por documento: si ya existe se cargan sus datos automáticamente.">
+    <SeccionForm titulo="Garante">
       <div className="garante__busqueda">
         <CampoSelect
           id="garante-tipoDocumentoId"

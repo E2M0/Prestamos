@@ -179,7 +179,6 @@ export default function Recibos() {
         <EstadoVacio
           icono={HandCoins}
           titulo="Seleccione un préstamo"
-          texto="Busque por número de préstamo, nombre o documento del cliente para registrar un pago."
         />
       )}
 
@@ -188,8 +187,8 @@ export default function Recibos() {
           <PanelCuenta cuenta={cuenta} onAbrirRecibo={abrirRecibo} />
 
           <SeccionForm
-            titulo="3. Pago"
-            descripcion={activo ? 'Elija el tipo de pago, calcule y revise cómo se aplica antes de cobrar.' : `El préstamo está ${prestamo.estado}: no admite pagos.`}
+            titulo="Pago"
+            descripcion={activo ? undefined : `El préstamo está ${prestamo.estado}: no admite pagos.`}
           >
             <div className="rejilla">
               <CampoSelect

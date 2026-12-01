@@ -40,7 +40,6 @@
 .consulta__filtro select {
   height: 40px; padding: 0 12px; border: 1px solid var(--borde-fuerte); border-radius: 8px; background: var(--blanco);
 }
-.consulta__ayuda { font-size: 0.78rem; color: var(--texto-suave); margin-top: 10px; }
 
 /* Texto solo para lectores de pantalla */
 .sr-only {
