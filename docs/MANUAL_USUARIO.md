@@ -15,7 +15,7 @@ Seis indicadores (clientes activos, préstamos activos, capital colocado, pagos 
 gráficos y la actividad reciente. Al abrirlo, la mora de las cuotas vencidas se actualiza a la fecha de hoy.
 
 ## Clientes y garantes
-1. **Nuevo cliente:** complete datos personales, teléfonos, datos laborales, y, si desea, familiares y hasta **tres referencias** (ambos opcionales).
+1. **Nuevo cliente:** complete datos personales, dirección, teléfonos, **datos crediticios** (límite de crédito entre RD$ 5,000 y RD$ 10,000,000 y su clasificación: A más de 1,000,000, B más de 100,000 hasta 1,000,000, C hasta 100,000), datos laborales y, si desea, familiares y hasta **tres referencias** (de 0 a 3; ambos opcionales, pero si llena una, nombre y teléfono son obligatorios).
    El número de documento se valida según su tipo (cédula, pasaporte, RNC…).
 2. **Garante:** escriba su documento. Si ya existe, sus datos se cargan solos; si no, se registra una persona nueva. Una persona
    que ya es cliente puede ser garante sin duplicarse.
@@ -30,7 +30,7 @@ Cree y modifique los tipos (nombre, descripción). Puede inactivarlos; un tipo i
 2. Elija el **tipo de préstamo** (o cree uno con *Nuevo tipo* sin salir de la pantalla), el **monto**, el **plazo** (cantidad de cuotas),
    la **tasa mensual**, el **tipo de plazo** (diario, semanal, quincenal, mensual…) y el **tipo de amortización**.
 3. Defina la **mora** (porcentaje de la cuota o monto fijo) y el **seguro** (fijo en cada cuota o repartido).
-4. Indique el **gasto de cierre** y si se financia (se suma a las cuotas) o se descuenta del desembolso.
+4. Indique el **gasto de cierre**. Si marca *Financiar el gasto de cierre*, se reparte dentro de las cuotas y el cliente recibe el monto completo; si no lo marca, se descuenta del desembolso.
 5. Revise la **fecha de apertura** y la del **primer pago** (el sistema sugiere una; puede cambiarla).
 6. Presione **Calcular**: aparece la tabla de amortización, el desembolso y los totales. No se guarda nada todavía.
 7. Si todo está bien, **Guardar** y confirme. Si cambia cualquier dato, debe calcular de nuevo.
@@ -45,8 +45,8 @@ Cree y modifique los tipos (nombre, descripción). Puede inactivarlos; un tipo i
    - **Abono a capital:** reduce el capital de las cuotas aún no vencidas; elija **reducir cuota** (mismo plazo) o **reducir plazo** (menos cuotas). No se permite con mora pendiente.
 3. Escriba el **monto** o use un valor sugerido (próxima cuota, total vencido, mora, abono máximo).
 4. **Calcular pago** muestra cómo se repartiría. Si está bien, **Cobrar** y confirme.
-5. Aparece el **recibo**: elija formato **A4** o **POS 80 mm** e **Imprimir**; **Compartir** (menú del dispositivo o WhatsApp), **Copiar resumen**
-   o enviarlo por **correo** (requiere configurar SMTP).
+5. Aparece el **recibo**: elija formato **A4** o **POS 80 mm** e **Imprimir**; **Compartir** envía un resumen en texto (menú del dispositivo o WhatsApp), **Copiar resumen**
+   o envíelo por **correo** al del cliente o a uno que digite (el correo respeta el formato elegido; requiere configurar SMTP).
 6. Doble clic en un recibo del historial para verlo o reimprimirlo.
 
 ## Renovación de préstamos

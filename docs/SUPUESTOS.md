@@ -1,7 +1,7 @@
 # Supuestos y decisiones de diseño
 
 El enunciado (sección 10) permite definir libremente las reglas no especificadas, siempre que queden
-documentadas y se apliquen de forma consistente. Estas son las del proyecto hasta ahora.
+documentadas y se apliquen de forma consistente. Estas son las del proyecto.
 
 ## Base de datos
 1. **Una persona se registra una sola vez** en `clientes` (documento único). Los roles son relaciones:
@@ -19,7 +19,7 @@ documentadas y se apliquen de forma consistente. Estas son las del proyecto hast
 7. Teléfonos con formato `809-000-0000`, máximo 5 por persona y exactamente uno principal.
 8. Correo electrónico opcional (el recibo puede enviarse a un correo digitado manualmente).
 9. Las **referencias personales** (hasta tres) y los **familiares** son **opcionales**, como marca el punto 3.1 del enunciado
-   (que en otro párrafo menciona «las tres referencias» como requisito; se siguió la marca OPCIONAL, a petición del estudiante).
+   (que en otro párrafo menciona «las tres referencias» como requisito; se siguió la marca OPCIONAL).
    Una fila vacía se ignora; si se llena nombre o teléfono, ambos son obligatorios. Se validan en PHP y en React.
 10. Se exige mayoría de edad (18 años) al cliente y al garante.
 11. Clasificación del cliente: A (Excelente), B (Bueno), C (Regular).
@@ -30,7 +30,7 @@ documentadas y se apliquen de forma consistente. Estas son las del proyecto hast
 15. El garante existente se carga en solo lectura; el botón "Editar datos del garante" permite actualizar
     el registro de esa persona.
 
-## Tipos de préstamo y apertura (Etapa 6)
+## Tipos de préstamo y apertura
 16. El nombre del tipo de préstamo es único. Los tipos no se eliminan: se inactivan; un tipo inactivo no se ofrece
     en préstamos nuevos, pero los préstamos que ya lo usan lo conservan.
 17. El tipo de préstamo puede crearse desde la propia apertura (botón "Nuevo tipo"), sin salir de la pantalla.
@@ -43,7 +43,7 @@ documentadas y se apliquen de forma consistente. Estas son las del proyecto hast
     0 a 100; el primer pago no puede ser anterior a la apertura; si el gasto de cierre no se financia debe ser menor
     que el monto (para que exista desembolso).
 
-## Cálculo de amortización y apertura (Etapa 7)
+## Cálculo de amortización y apertura
 Todo el cálculo está en PHP (`AmortizacionService`); React solo muestra lo que devuelve el servidor.
 22. La tasa es **porcentaje mensual nominal** y se convierte al período: `i = tasa/100 × días del período / 30`
     (trimestral = 3 meses, anual = 12 meses, etc.).
@@ -63,7 +63,7 @@ Todo el cálculo está en PHP (`AmortizacionService`); React solo muestra lo que
     se pierde (queda un hueco). Es normal y garantiza que nunca se repita.
 31. Un cálculo solo es válido mientras el formulario no cambie: al modificar cualquier dato hay que volver a calcular.
 
-## Reglas financieras (etapas 8 y 9)
+## Reglas financieras
 32. Mora: se cobra **una sola vez por cuota vencida**, como porcentaje del valor de la cuota o como monto fijo.
 33. Límite disponible = límite de crédito − capital pendiente de los préstamos activos del cliente.
 34. Saldo fijo: al saldarse la cuota k se genera la k+1 en la misma transacción del recibo. Capital de la cuota k =
@@ -71,7 +71,7 @@ Todo el cálculo está en PHP (`AmortizacionService`); React solo muestra lo que
     equivale a monto / n.
 35. Los pagos recibidos del dashboard excluyen los recibos de cancelación por renovación (no entra dinero).
 
-## Recibos de ingreso (Etapa 8)
+## Recibos de ingreso
 36. Orden de aplicación de un pago normal, cuota por cuota (de la más antigua sin saldar a la más reciente):
     seguro → mora → interés → gasto de cierre financiado → capital. Un pago puede cubrir varias cuotas o dejar una en «Parcial».
 37. Una cuota está vencida si su fecha de pago es **anterior a hoy** y no está saldada. La mora se calcula y se guarda
@@ -98,9 +98,9 @@ Todo el cálculo está en PHP (`AmortizacionService`); React solo muestra lo que
 45. El correo usa PHPMailer (descarga manual en `backend/lib/PHPMailer/src`, sin Composer) y el bloque `correo` de
     `config.php`; sin esa configuración el servidor responde que el envío no está disponible. Compartir usa la API de
     compartir del navegador o WhatsApp Web. La impresión usa `@page` (A4 u 80 mm).
-46. No se anulan recibos en esta etapa (el estado «Anulado» existe en la base de datos pero no hay pantalla para anular).
+46. El sistema no anula recibos (el estado «Anulado» existe en la base de datos pero no hay pantalla para anular).
 
-## Renovación de préstamos (Etapa 9)
+## Renovación de préstamos
 47. La renovación reutiliza el formulario de apertura (mismos campos, cálculo y tabla virtual) y agrega la selección de
     1 a 3 préstamos **activos del mismo cliente**, cada uno con su base de saldo. Un préstamo ya renovado no vuelve a renovarse.
 48. Bases de saldo: **Capital pendiente** = capital que falta (de todas las cuotas); **Balance a la fecha** = capital +
@@ -117,8 +117,8 @@ Todo el cálculo está en PHP (`AmortizacionService`); React solo muestra lo que
     como libre el capital de los préstamos que se cancelan.
 53. Todo ocurre en una sola transacción con los préstamos y el cliente bloqueados: si algo falla no se guarda nada
     (ni recibos, ni cambios en los préstamos anteriores, ni el préstamo nuevo).
-54. **Versión para publicar en MySQL.** El estudiante no puede llevar su equipo a la corrección, así que se publicará en un hosting gratuito; según informó, el profesor aceptó MySQL. Se mantiene la versión SQL Server en `database/` y se agrega `database/mysql/` y el backend adaptado (ver `docs/PUBLICAR_EN_HOSTING.md`). La adaptación no se ha probado contra un MySQL real.
+54. **Versión para publicar en MySQL.** Para que el sistema pueda usarse sin llevar el equipo del autor, se publica en un hosting gratuito (InfinityFree) que ofrece MySQL / MariaDB. Se mantiene la versión SQL Server en `database/` y se agrega `database/mysql/` junto con el backend adaptado (ver `docs/PUBLICAR_EN_HOSTING.md`). La versión MySQL es la que está publicada.
 55. **Permisos por rol.** El **Cajero** opera el día a día (dashboard, clientes y garantes, apertura de préstamos y recibos de ingreso; puede consultar los tipos de préstamo al abrir un préstamo). El **Administrador** además define las reglas y autoriza lo delicado: crear/editar/desactivar tipos de préstamo y hacer renovaciones (que pueden condonar montos). Se exige en la API (403 «No tiene permiso…», `Sesion::requerirRol`) y además se oculta del menú y de las rutas de React. No hay pantalla de gestión de usuarios.
 56. **Rango de cuotas por tipo de plazo.** La tabla `tipos_plazo` tiene `plazo_minimo` y `plazo_maximo` (Diario 15–365, Interdiario 10–180, Semanal 4–156, Intersemanal 2–130, Quincenal 2–120, Mensual 1–120, Trimestral 1–40, Semestral 1–20, Anual 1–15). Se valida en PHP (`PrestamoValidador`) y en React, y aplica también a los préstamos creados por renovación. Los valores se cambian con `UPDATE`; no hay pantalla para editarlos. Los préstamos ya existentes no se modifican.
-57. **Reglas de negocio en la base (`reglas_negocio`).** Para que no entren datos poco realistas, se validan en PHP (y se avisa antes en React) estos límites, guardados como clave/valor y editables con `UPDATE`: tasa mensual 0.5–10 %, monto mínimo RD$1,000, mora en porcentaje máx. 10 % de la cuota, mora fija máx. 5 % del monto, seguro total máx. 10 % del monto, gasto de cierre máx. 10 % del monto e interés total máx. 100 % del capital (este último se comprueba en el servidor tras calcular la tabla; con amortización de saldo fijo solo se conoce la primera cuota, así que el control es más débil). Si una regla no existe, no hay límite. Los valores son propuestos por el desarrollador, no vienen del enunciado.
-58. **Límite de crédito y clasificación de clientes.** El límite de un cliente debe estar entre RD$5,000 y RD$10,000,000 y la clasificación (solo A, B o C) debe corresponder al límite: C (Regular) hasta 100,000, B (Bueno) de 100,001 a 1,000,000 y A (Excelente) de 1,000,001 a 10,000,000. Los cortes se aplican con `<=` (100,000 y 1,000,000) para no dejar huecos con centavos. Se valida en React (aviso en vivo, el límite sugiere la clasificación), en PHP (`ClienteValidador`, error 422; si la clasificación llega vacía se asigna según el límite) y en la base (`ck_clientes_limite_rango` y `ck_clientes_clasif_limite`). Las restricciones solo aplican a `es_cliente = 1`: un garante sin crédito conserva límite 0 y clasificación NULL. Al crear un préstamo ya se verifica que el capital pendiente de sus préstamos activos más el nuevo no supere el límite. La migración `06_limites_credito_clientes.sql` (una por motor) sube a 5,000 los límites menores, baja a 10,000,000 los mayores y corrige la clasificación de los clientes existentes según su límite; los datos de prueba se ajustaron igual. Los tramos son propuestos por el desarrollador.
+57. **Reglas de negocio en la base (`reglas_negocio`).** Para que no entren datos poco realistas, se validan en PHP (y se avisa antes en React) estos límites, guardados como clave/valor y editables con `UPDATE`: tasa mensual 0.5–10 %, monto mínimo RD$1,000, mora en porcentaje máx. 10 % de la cuota, mora fija máx. 5 % del monto, seguro total máx. 10 % del monto, gasto de cierre máx. 10 % del monto e interés total máx. 100 % del capital (este último se comprueba en el servidor tras calcular la tabla; con amortización de saldo fijo solo se conoce la primera cuota, así que el control es más débil). Si una regla no existe, no hay límite. Los valores son una decisión de diseño; el enunciado no los fija.
+58. **Límite de crédito y clasificación de clientes.** El límite de un cliente debe estar entre RD$5,000 y RD$10,000,000 y la clasificación (solo A, B o C) debe corresponder al límite: C (Regular) hasta 100,000, B (Bueno) de 100,001 a 1,000,000 y A (Excelente) de 1,000,001 a 10,000,000. Los cortes se aplican con `<=` (100,000 y 1,000,000) para no dejar huecos con centavos. Se valida en React (aviso en vivo, el límite sugiere la clasificación), en PHP (`ClienteValidador`, error 422; si la clasificación llega vacía se asigna según el límite) y en la base (`ck_clientes_limite_rango` y `ck_clientes_clasif_limite`). Las restricciones solo aplican a `es_cliente = 1`: un garante sin crédito conserva límite 0 y clasificación NULL. Al crear un préstamo ya se verifica que el capital pendiente de sus préstamos activos más el nuevo no supere el límite. La migración `06_limites_credito_clientes.sql` (una por motor) sube a 5,000 los límites menores, baja a 10,000,000 los mayores y corrige la clasificación de los clientes existentes según su límite; los datos de prueba se ajustaron igual. Los tramos son una decisión de diseño; el enunciado solo da ejemplos de clasificación.
