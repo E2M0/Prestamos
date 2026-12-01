@@ -62,7 +62,6 @@ export default function Prestamos({ modo = 'apertura' }) {
 
 function FormularioApertura({ catalogos, alCrearTipo, modo }) {
   const renov = modo === 'renovacion'
-  const num = (n) => n + (renov ? 1 : 0) // numeración de las secciones
   const [credito, setCredito] = useState(null)
   const [form, setForm] = useState(() => aperturaVacia(catalogos.hoy))
   const [primerPagoManual, setPrimerPagoManual] = useState(false)
@@ -231,7 +230,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
 
       {mensaje && <div style={{ marginBottom: 16 }}><Alerta tipo={mensaje.tipo}>{mensaje.texto}</Alerta></div>}
 
-      <SeccionForm titulo="1. Cliente" descripcion={renov ? 'Primero elija el cliente: se consultan sus préstamos activos.' : 'Solo se pueden aperturar préstamos a clientes activos.'}>
+      <SeccionForm titulo="Cliente">
         <div>
           <Boton variante="secundario" icono={Search} cargando={cargandoCredito} onClick={() => setConsultaAbierta(true)}>
             {credito ? 'Cambiar cliente' : 'Seleccionar cliente'}
@@ -258,16 +257,16 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
       </SeccionForm>
 
       {renov && (
-        <SeccionForm titulo="2. Préstamos a renovar" descripcion="De 1 a 3 préstamos activos. Elija la base de saldo a cancelar de cada uno.">
+        <SeccionForm titulo="Préstamos a renovar">
           {credito ? (
             <SeccionRenovar renovables={renovables} renovar={renovar} onCambiar={setRenovar} error={errores.renovar} />
           ) : (
-            <EstadoVacio compacto titulo="Seleccione un cliente" texto="Aquí aparecerán sus préstamos activos." />
+            <EstadoVacio compacto titulo="Seleccione un cliente" />
           )}
         </SeccionForm>
       )}
 
-      <SeccionForm titulo={`${num(2)}. Condiciones del préstamo${renov ? ' nuevo' : ''}`}>
+      <SeccionForm titulo={`Condiciones del préstamo${renov ? ' nuevo' : ''}`}>
         <div className="rejilla">
           <div className="campo-con-accion">
             <CampoSelect
@@ -338,7 +337,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
         )}
       </SeccionForm>
 
-      <SeccionForm titulo={`${num(3)}. Mora y seguro`}>
+      <SeccionForm titulo="Mora y seguro">
         <div className="rejilla">
           <CampoSelect
             id="prestamo-tipoMora"
@@ -375,7 +374,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
         </div>
       </SeccionForm>
 
-      <SeccionForm titulo={`${num(4)}. Gasto de cierre y fechas`}>
+      <SeccionForm titulo="Gasto de cierre y fechas">
         <div className="rejilla">
           <Campo
             id="prestamo-gastoCierre"
@@ -421,7 +420,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
         </div>
       </SeccionForm>
 
-      <SeccionForm titulo={`${num(5)}. Tabla de amortización`} descripcion="Se genera al presionar Calcular. Los valores los calcula el servidor.">
+      <SeccionForm titulo="Tabla de amortización">
         {calculoVigente ? (
           <>
             {renov && calculo.renovacion && <ResumenRenovacion renovacion={calculo.renovacion} />}
@@ -439,7 +438,6 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
           <EstadoVacio
             compacto
             titulo="Aún no hay cálculo"
-            texto="Complete el formulario y presione Calcular para ver las cuotas, el desembolso y la fecha del primer pago."
           />
         )}
       </SeccionForm>

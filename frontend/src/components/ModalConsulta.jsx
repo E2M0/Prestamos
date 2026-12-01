@@ -98,7 +98,7 @@ function ContenidoConsulta({
       {!error && cargando && !filas.length && <div className="cargando">Buscando…</div>}
 
       {!error && !cargando && !filas.length && (
-        <EstadoVacio compacto titulo="Sin resultados" texto="Pruebe con otro documento o nombre." />
+        <EstadoVacio compacto titulo="Sin resultados" />
       )}
 
       {!error && filas.length > 0 && (
@@ -111,7 +111,6 @@ function ContenidoConsulta({
         />
       )}
 
-      <p className="consulta__ayuda">Doble clic sobre una fila para elegirla, o un clic y el botón Seleccionar.</p>
     </Modal>
   )
 }
