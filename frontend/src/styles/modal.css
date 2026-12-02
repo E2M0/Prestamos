@@ -16,6 +16,7 @@
 .modal--sm { max-width: 420px; }
 .modal--md { max-width: 640px; }
 .modal--lg { max-width: 860px; }
+.modal--xl { max-width: 1040px; }
 
 .modal__cabecera {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;

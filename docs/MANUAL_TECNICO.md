@@ -99,7 +99,7 @@ Todas las rutas (salvo `ping`, `salud` y `login`) requieren sesión. Respuesta: 
 ## 6. Frontend
 
 - `pages/` una pantalla por módulo; `components/` piezas reutilizables (`Modal`, `ModalConsulta`, `Tabla`, `Campo`, `ConfirmDialog`, `Alerta`…).
-- `ModalConsulta` implementa la convención de «modificar»: buscador + lista; doble clic o botón Seleccionar.
+- `ModalConsulta` es el modal de búsqueda para elegir un registro (buscador + lista; doble clic o botón Seleccionar). `ListaMantenimiento` es la lista reutilizable de los mantenimientos (buscador, filtro de estado, Nuevo y botones Editar e Inactivar por fila); Clientes y Tipos de préstamo abren su formulario dentro de un `Modal` desde esa lista.
 - `services/` encapsula las llamadas Axios; `utils/validaciones*.js` repiten las validaciones del servidor con las mismas claves de error.
 - La renovación reutiliza el formulario de apertura (`Prestamos.jsx` con `modo="renovacion"`).
 - Impresión: el recibo se monta en una zona aparte y el CSS de impresión oculta el resto; `@page` cambia entre A4 y 80 mm.

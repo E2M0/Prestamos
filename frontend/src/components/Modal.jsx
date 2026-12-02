@@ -3,8 +3,9 @@ import { X } from 'lucide-react'
 import '../styles/modal.css'
 
 // Ventana modal accesible: se cierra con Esc o al pulsar fuera, bloquea el scroll de la página
-// y devuelve el foco al elemento que la abrió. ancho: sm | md | lg
-export default function Modal({ abierto, titulo, onCerrar, children, pie, ancho = 'md' }) {
+// y devuelve el foco al elemento que la abrió. ancho: sm | md | lg | xl
+// cerrarFuera=false evita cerrarla por accidente al hacer clic fuera (formularios largos).
+export default function Modal({ abierto, titulo, onCerrar, children, pie, ancho = 'md', cerrarFuera = true }) {
   const caja = useRef(null)
   const cerrarRef = useRef(onCerrar)
 
@@ -34,7 +35,7 @@ export default function Modal({ abierto, titulo, onCerrar, children, pie, ancho 
     <div
       className="modal__fondo"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onCerrar()
+        if (cerrarFuera && e.target === e.currentTarget) onCerrar()
       }}
     >
       <div className={`modal modal--${ancho}`} role="dialog" aria-modal="true" aria-label={titulo} tabIndex={-1} ref={caja}>

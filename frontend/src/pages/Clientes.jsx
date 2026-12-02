@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Plus, Power, RotateCcw, Save, Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Save } from 'lucide-react'
 import useApi from '../hooks/useApi'
 import { obtenerCatalogosClientes } from '../services/catalogoService'
 import { buscarPersona, cambiarEstadoCliente, guardarCliente, listarClientes, obtenerCliente } from '../services/clienteService'
@@ -15,7 +15,8 @@ import Cargando from '../components/Cargando'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Etiqueta from '../components/Etiqueta'
 import Pestanas, { PanelPestana } from '../components/Pestanas'
-import ModalConsulta from '../components/ModalConsulta'
+import ListaMantenimiento from '../components/ListaMantenimiento'
+import Modal from '../components/Modal'
 import SeccionForm from '../components/SeccionForm'
 import CamposLaborales from '../components/clientes/CamposLaborales'
 import CamposPersona, { CamposDireccion } from '../components/clientes/CamposPersona'
@@ -24,27 +25,6 @@ import EditorTelefonos from '../components/clientes/EditorTelefonos'
 import SeccionGarante from '../components/clientes/SeccionGarante'
 import '../styles/formularios.css'
 
-
-// Definidos fuera del componente para que ModalConsulta reciba referencias estables.
-const cargarClientes = (filtros) => listarClientes({ ...filtros, rol: 'cliente' })
-const COLUMNAS = [
-  { clave: 'numeroDocumento', titulo: 'Documento' },
-  { clave: 'nombreCompleto', titulo: 'Nombre' },
-  { clave: 'telefono', titulo: 'Teléfono', render: (f) => f.telefono || '—' },
-  { clave: 'clasificacion', titulo: 'Clasif.', render: (f) => f.clasificacion || '—' },
-  { clave: 'estado', titulo: 'Estado', render: (f) => <Etiqueta estado={f.estado} /> },
-]
-const FILTROS = [
-  {
-    clave: 'estado',
-    etiqueta: 'Estado',
-    opciones: [
-      { valor: '', etiqueta: 'Todos los estados' },
-      { valor: 'Activo', etiqueta: 'Activos' },
-      { valor: 'Inactivo', etiqueta: 'Inactivos' },
-    ],
-  },
-]
 
 // Pestañas del formulario; cada una agrupa sus secciones.
 const PESTANAS = [
@@ -82,23 +62,120 @@ export default function Clientes() {
       </Alerta>
     )
   }
-  return <FormularioClientes catalogos={catalogos} />
+  return <GestionClientes catalogos={catalogos} />
 }
 
-function FormularioClientes({ catalogos }) {
+// Definida fuera del componente: ListaMantenimiento necesita una referencia estable.
+const cargarClientes = (filtros) => listarClientes({ ...filtros, rol: 'cliente' })
+
+const COLUMNAS = [
+  { clave: 'numeroDocumento', titulo: 'Documento' },
+  { clave: 'nombreCompleto', titulo: 'Nombre' },
+  { clave: 'telefono', titulo: 'Teléfono', render: (f) => f.telefono || '—' },
+  { clave: 'clasificacion', titulo: 'Clasif.', render: (f) => f.clasificacion || '—' },
+  { clave: 'estado', titulo: 'Estado', render: (f) => <Etiqueta estado={f.estado} /> },
+]
+
+// Pantalla: lista de clientes con sus acciones; el formulario completo se abre en un modal.
+function GestionClientes({ catalogos }) {
+  const [version, setVersion] = useState(0)
+  const [aviso, setAviso] = useState(null) // { tipo, texto }
+  const [modal, setModal] = useState(null) // null = cerrado; { id: null } = nuevo; { id: 5 } = editar
+  const [objetivoEstado, setObjetivoEstado] = useState(null)
+  const [cambiandoEstado, setCambiandoEstado] = useState(false)
+
+  const recargarLista = () => setVersion((v) => v + 1)
+
+  function alGuardar(edicion) {
+    setModal(null)
+    setAviso({ tipo: 'exito', texto: edicion ? 'Cliente actualizado correctamente.' : 'Cliente registrado correctamente.' })
+    recargarLista()
+  }
+
+  async function confirmarCambioEstado() {
+    const nuevoEstado = objetivoEstado.estado === 'Activo' ? 'Inactivo' : 'Activo'
+    setCambiandoEstado(true)
+    try {
+      await cambiarEstadoCliente(objetivoEstado.id, nuevoEstado)
+      setAviso({ tipo: 'exito', texto: `Cliente ${nuevoEstado === 'Activo' ? 'activado' : 'inactivado'} correctamente.` })
+      recargarLista()
+    } catch (e) {
+      setAviso({ tipo: 'error', texto: e.message })
+    } finally {
+      setCambiandoEstado(false)
+      setObjetivoEstado(null)
+    }
+  }
+
+  const inactivando = objetivoEstado?.estado === 'Activo'
+
+  return (
+    <div>
+      <ListaMantenimiento
+        cargar={cargarClientes}
+        version={version}
+        columnas={COLUMNAS}
+        placeholder="Buscar por documento o nombre…"
+        textoVacio="No hay clientes"
+        onNuevo={() => setModal({ id: null })}
+        onEditar={(f) => setModal({ id: f.id })}
+        onCambiarEstado={setObjetivoEstado}
+      >
+        {aviso && <div style={{ marginBottom: 16 }}><Alerta tipo={aviso.tipo}>{aviso.texto}</Alerta></div>}
+      </ListaMantenimiento>
+
+      {modal && (
+        <FormularioCliente
+          catalogos={catalogos}
+          clienteId={modal.id}
+          onCerrar={() => setModal(null)}
+          onGuardado={alGuardar}
+        />
+      )}
+
+      <ConfirmDialog
+        abierto={Boolean(objetivoEstado)}
+        titulo={inactivando ? 'Inactivar cliente' : 'Activar cliente'}
+        mensaje={
+          inactivando
+            ? `${objetivoEstado?.nombreCompleto} quedará inactivo y no podrá recibir nuevos préstamos. El historial se conserva.`
+            : `${objetivoEstado?.nombreCompleto} volverá a estar activo.`
+        }
+        textoConfirmar={inactivando ? 'Inactivar' : 'Activar'}
+        peligro={inactivando}
+        cargando={cambiandoEstado}
+        onConfirmar={confirmarCambioEstado}
+        onCancelar={() => setObjetivoEstado(null)}
+      />
+    </div>
+  )
+}
+
+// Formulario completo (con sus pestañas) dentro de un modal. Solo existe mientras el modal está abierto,
+// así cada vez que se abre empieza limpio. clienteId null = cliente nuevo.
+function FormularioCliente({ catalogos, clienteId, onCerrar, onGuardado }) {
   const [form, setForm] = useState(clienteVacio)
   const [errores, setErrores] = useState({})
-  const [mensaje, setMensaje] = useState(null) // { tipo: 'error' | 'exito' | 'info', texto }
+  const [mensaje, setMensaje] = useState(null) // { tipo: 'error' | 'info', texto }
   const [guardando, setGuardando] = useState(false)
-  const [cargandoFicha, setCargandoFicha] = useState(false)
-  const [consultaAbierta, setConsultaAbierta] = useState(false)
-  const [confirmarEstado, setConfirmarEstado] = useState(false)
-  const [cambiandoEstado, setCambiandoEstado] = useState(false)
+  const [cargandoFicha, setCargandoFicha] = useState(Boolean(clienteId))
   const [pestana, setPestana] = useState('general')
 
   const esEdicion = Boolean(form.id)
   const tipoDocumento = catalogos.tiposDocumento.find((t) => t.id === Number(form.tipoDocumentoId))
   const cambiar = (parcial) => setForm((f) => ({ ...f, ...parcial }))
+
+  useEffect(() => {
+    if (!clienteId) return undefined
+    let vigente = true
+    obtenerCliente(clienteId)
+      .then((detalle) => vigente && setForm(clienteDeDetalle(detalle)))
+      .catch((e) => vigente && setMensaje({ tipo: 'error', texto: e.message }))
+      .finally(() => vigente && setCargandoFicha(false))
+    return () => {
+      vigente = false
+    }
+  }, [clienteId])
 
   // Al cambiar el límite se sugiere la clasificación que le corresponde (el usuario aún puede cambiarla).
   function cambiarLimite(e) {
@@ -119,28 +196,6 @@ function FormularioClientes({ catalogos }) {
     enfocarPrimerError()
   }
 
-  function nuevo() {
-    setPestana('general')
-    setForm(clienteVacio())
-    setErrores({})
-    setMensaje(null)
-  }
-
-  async function seleccionarCliente(fila) {
-    setConsultaAbierta(false)
-    setMensaje(null)
-    setErrores({})
-    setPestana('general')
-    setCargandoFicha(true)
-    try {
-      setForm(clienteDeDetalle(await obtenerCliente(fila.id)))
-    } catch (e) {
-      setMensaje({ tipo: 'error', texto: e.message })
-    } finally {
-      setCargandoFicha(false)
-    }
-  }
-
   // Búsqueda inversa: si el documento del cliente ya existe...
   async function alSalirDelDocumento() {
     if (esEdicion || validarDocumento(form.numeroDocumento, tipoDocumento)) return
@@ -150,7 +205,7 @@ function FormularioClientes({ catalogos }) {
       if (r.esCliente) {
         setErrores((e) => ({
           ...e,
-          numeroDocumento: 'Este documento ya pertenece a un cliente. Use "Modificar" para editarlo.',
+          numeroDocumento: 'Este documento ya pertenece a un cliente. Búsquelo en la lista y use "Editar".',
         }))
       } else {
         // ...y es una persona registrada como garante, se cargan sus datos para no digitarlos dos veces.
@@ -178,63 +233,42 @@ function FormularioClientes({ catalogos }) {
 
     setGuardando(true)
     try {
-      const guardado = await guardarCliente(form.id, aPayload(form))
-      setForm(clienteDeDetalle(guardado))
-      setMensaje({ tipo: 'exito', texto: esEdicion ? 'Cliente actualizado correctamente.' : 'Cliente registrado correctamente.' })
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      await guardarCliente(form.id, aPayload(form))
+      onGuardado(esEdicion)
     } catch (e) {
       setErrores(e.errores || {})
       setMensaje({ tipo: 'error', texto: e.message })
       if (Object.keys(e.errores || {}).length) mostrarErrores(e.errores)
-    } finally {
       setGuardando(false)
     }
   }
 
-  async function alternarEstado() {
-    const nuevoEstado = form.estado === 'Activo' ? 'Inactivo' : 'Activo'
-    setCambiandoEstado(true)
-    try {
-      setForm(clienteDeDetalle(await cambiarEstadoCliente(form.id, nuevoEstado)))
-      setMensaje({ tipo: 'exito', texto: `Cliente ${nuevoEstado === 'Activo' ? 'activado' : 'inactivado'} correctamente.` })
-    } catch (e) {
-      setMensaje({ tipo: 'error', texto: e.message })
-    } finally {
-      setCambiandoEstado(false)
-      setConfirmarEstado(false)
-    }
-  }
-
-  const inactivando = form.estado === 'Activo'
-
   return (
-    <div>
-      <div className="barra-acciones">
-        <div className="barra-acciones__grupo">
-          <Boton variante="secundario" icono={Plus} onClick={nuevo}>Nuevo</Boton>
-          <Boton variante="secundario" icono={Search} onClick={() => setConsultaAbierta(true)}>Modificar</Boton>
-          <Boton variante="fantasma" icono={RotateCcw} onClick={nuevo}>Limpiar</Boton>
-        </div>
-        <div className="barra-acciones__grupo">
-          {esEdicion && (
-            <Boton variante={inactivando ? 'peligro' : 'secundario'} icono={Power} onClick={() => setConfirmarEstado(true)}>
-              {inactivando ? 'Inactivar' : 'Activar'}
-            </Boton>
-          )}
-          <Boton icono={Save} cargando={guardando} onClick={guardar}>Guardar</Boton>
-        </div>
-      </div>
-
+    <Modal
+      abierto
+      titulo={clienteId ? 'Editar cliente' : 'Nuevo cliente'}
+      ancho="xl"
+      cerrarFuera={false}
+      onCerrar={onCerrar}
+      pie={
+        <>
+          <Boton variante="secundario" onClick={onCerrar}>Cancelar</Boton>
+          <Boton icono={Save} cargando={guardando} disabled={cargandoFicha} onClick={guardar}>Guardar</Boton>
+        </>
+      }
+    >
       {mensaje && <div style={{ marginBottom: 16 }}><Alerta tipo={mensaje.tipo}>{mensaje.texto}</Alerta></div>}
 
       {cargandoFicha ? (
         <Cargando texto="Cargando cliente…" />
       ) : (
         <>
-          <div className="cabecera-registro">
-            <h2>{esEdicion ? `${form.nombres} ${form.apellidos}` : 'Nuevo cliente'}</h2>
-            {esEdicion && <Etiqueta estado={form.estado} />}
-          </div>
+          {esEdicion && (
+            <div className="cabecera-registro">
+              <h2>{form.nombres} {form.apellidos}</h2>
+              <Etiqueta estado={form.estado} />
+            </div>
+          )}
 
           <Pestanas
             pestanas={PESTANAS.map((p) => ({ ...p, conError: Object.keys(errores).some((k) => pestanaDeError(k) === p.id) }))}
@@ -346,31 +380,6 @@ function FormularioClientes({ catalogos }) {
           </PanelPestana>
         </>
       )}
-
-      <ModalConsulta
-        abierto={consultaAbierta}
-        titulo="Consultar clientes"
-        columnas={COLUMNAS}
-        filtros={FILTROS}
-        cargar={cargarClientes}
-        onSeleccionar={seleccionarCliente}
-        onCerrar={() => setConsultaAbierta(false)}
-      />
-
-      <ConfirmDialog
-        abierto={confirmarEstado}
-        titulo={inactivando ? 'Inactivar cliente' : 'Activar cliente'}
-        mensaje={
-          inactivando
-            ? `${form.nombres} ${form.apellidos} quedará inactivo y no podrá recibir nuevos préstamos. El historial se conserva.`
-            : `${form.nombres} ${form.apellidos} volverá a estar activo.`
-        }
-        textoConfirmar={inactivando ? 'Inactivar' : 'Activar'}
-        peligro={inactivando}
-        cargando={cambiandoEstado}
-        onConfirmar={alternarEstado}
-        onCancelar={() => setConfirmarEstado(false)}
-      />
-    </div>
+    </Modal>
   )
 }
