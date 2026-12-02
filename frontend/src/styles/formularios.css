@@ -69,6 +69,7 @@
 .opciones-fila { display: flex; gap: 24px; flex-wrap: wrap; }
 .casilla { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
 .casilla--alta { min-height: 42px; }
+.campo .casilla input[type="checkbox"] { width: 18px; height: 18px; min-width: 18px; padding: 0; flex: none; accent-color: var(--esmeralda); }
 .campo__etiqueta-falsa { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 6px; }
 .enlace-boton { background: none; border: none; padding: 4px 0 0; color: var(--esmeralda-oscuro); font-size: 0.8rem; cursor: pointer; text-decoration: underline; }
 
@@ -88,3 +89,8 @@
   display: inline-block; width: 8px; height: 8px; margin-left: 8px;
   border-radius: 50%; background: var(--rojo); vertical-align: middle;
 }
+
+/* ---------- Lista con acciones (Clientes) ---------- */
+.barra-lista { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.barra-lista .consulta__buscador { flex: 1; }
+.acciones-fila { display: flex; gap: 6px; flex-wrap: nowrap; }

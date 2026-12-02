@@ -5,8 +5,8 @@ permite cerrar sesión.
 
 ## Convenciones de la interfaz
 
-- **Modificar** siempre se hace así: botón *Buscar / Seleccionar* → se abre una ventana con buscador y lista → elija con
-  **doble clic** sobre la fila (o un clic y el botón *Seleccionar*) → los datos se cargan en el formulario.
+- En **Clientes** y **Tipos de préstamo**, la lista se ve en la pantalla con su buscador y sus botones *Editar* e *Inactivar*; el formulario se abre en una ventana (modal) con *Nuevo* o *Editar*.
+- En las demás pantallas, elegir un registro se hace con un botón *Buscar / Seleccionar*: se abre una ventana con buscador y lista y se elige con **doble clic** sobre la fila (o un clic y el botón *Seleccionar*).
 - Los campos con error se marcan en rojo con el motivo. Los mensajes verdes confirman una acción.
 - Nada importante se borra: los clientes y los tipos de préstamo se **inactivan**; los préstamos cambian de estado.
 
@@ -15,15 +15,15 @@ Seis indicadores (clientes activos, préstamos activos, capital colocado, pagos 
 gráficos y la actividad reciente. Al abrirlo, la mora de las cuotas vencidas se actualiza a la fecha de hoy.
 
 ## Clientes y garantes
-1. **Nuevo cliente:** complete datos personales, dirección, teléfonos, **datos crediticios** (límite de crédito entre RD$ 5,000 y RD$ 10,000,000 y su clasificación: A más de 1,000,000, B más de 100,000 hasta 1,000,000, C hasta 100,000), datos laborales y, si desea, familiares y hasta **tres referencias** (de 0 a 3; ambos opcionales, pero si llena una, nombre y teléfono son obligatorios).
+1. **Nuevo cliente:** presione *Nuevo*; se abre el formulario en una ventana con pestañas. Complete datos personales, dirección, teléfonos, **datos crediticios** (límite de crédito entre RD$ 5,000 y RD$ 10,000,000 y su clasificación: A más de 1,000,000, B más de 100,000 hasta 1,000,000, C hasta 100,000), datos laborales y, si desea, familiares y hasta **tres referencias** (de 0 a 3; ambos opcionales, pero si llena una, nombre y teléfono son obligatorios).
    El número de documento se valida según su tipo (cédula, pasaporte, RNC…).
 2. **Garante:** escriba su documento. Si ya existe, sus datos se cargan solos; si no, se registra una persona nueva. Una persona
    que ya es cliente puede ser garante sin duplicarse.
-3. **Modificar:** *Buscar cliente* → elija → edite → guarde. Para **inactivar** o **activar** use el botón de estado.
+3. **Modificar:** en la lista, busque al cliente y presione *Editar*; cambie los datos y guarde. Para **inactivar** o **activar** use el botón de la misma fila.
 4. Un cliente inactivo no puede recibir préstamos nuevos.
 
 ## Tipos de préstamo
-Cree y modifique los tipos (nombre, descripción). Puede inactivarlos; un tipo inactivo no aparece al aperturar.
+La lista muestra los tipos con su cantidad de préstamos. *Nuevo* y *Editar* abren el formulario (nombre y descripción) en una ventana. *Inactivar* quita el tipo de la apertura de préstamos nuevos; los préstamos existentes no cambian.
 
 ## Apertura de préstamos
 1. **Seleccione el cliente.** Verá su límite de crédito, el capital pendiente y el **disponible** (límite − capital pendiente de sus préstamos activos).
