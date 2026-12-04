@@ -18,9 +18,9 @@ final class UsuarioModel
     public function buscarPorId(int $id): ?array
     {
         $st = Database::conexion()->prepare(
-            'SELECT TOP 1 id, usuario, nombre, clave_hash, rol, estado
+            'SELECT id, usuario, nombre, clave_hash, rol, estado
                FROM usuarios
-              WHERE id = ?'
+              WHERE id = ? LIMIT 1'
         );
         $st->execute([$id]);
         return $st->fetch() ?: null;
@@ -43,10 +43,10 @@ final class UsuarioModel
             array_push($params, $patron, $patron);
         }
 
-        $sql = 'SELECT TOP 200 u.id, u.usuario, u.nombre, u.rol, u.estado
+        $sql = 'SELECT u.id, u.usuario, u.nombre, u.rol, u.estado
                   FROM usuarios AS u'
              . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
-             . ' ORDER BY u.usuario';
+             . ' ORDER BY u.usuario LIMIT 200';
         $st = Database::conexion()->prepare($sql);
         $st->execute($params);
         return $st->fetchAll();
