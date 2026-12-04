@@ -34,6 +34,7 @@ final class AuthService
             'usuario' => $fila['usuario'],
             'nombre'  => $fila['nombre'],
             'rol'     => $fila['rol'],
+            'estado'  => $fila['estado'],
         ];
     }
 }

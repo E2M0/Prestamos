@@ -3,7 +3,7 @@ import Modal from './Modal'
 
 // Confirmación antes de una acción importante (por ejemplo, inactivar un cliente).
 export default function ConfirmDialog({
-  abierto, titulo, mensaje, textoConfirmar = 'Confirmar', peligro = false, cargando = false, onConfirmar, onCancelar,
+  abierto, titulo, mensaje, textoConfirmar = 'Confirmar', textoCancelar = 'Cancelar', peligro = false, cargando = false, onConfirmar, onCancelar,
 }) {
   return (
     <Modal
@@ -14,7 +14,7 @@ export default function ConfirmDialog({
       pie={
         <>
           <Boton variante="secundario" onClick={onCancelar} disabled={cargando}>
-            Cancelar
+            {textoCancelar}
           </Boton>
           <Boton variante={peligro ? 'peligro' : 'primario'} onClick={onConfirmar} cargando={cargando}>
             {textoConfirmar}

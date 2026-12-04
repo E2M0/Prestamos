@@ -17,6 +17,15 @@ $router->get('/api/empresa', [EmpresaController::class, 'datos']); // nombre y l
 $router->post('/api/auth/login',  [AuthController::class, 'login']);
 $router->post('/api/auth/logout', [AuthController::class, 'logout']);
 $router->get('/api/auth/yo',      [AuthController::class, 'yo']);
+$router->put('/api/auth/clave',   [AuthController::class, 'cambiarClave']);
+
+// Usuarios (solo Administrador)
+$router->get('/api/usuarios',                [UsuarioController::class, 'listar']);
+$router->post('/api/usuarios',               [UsuarioController::class, 'crear']);
+$router->get('/api/usuarios/{id}',           [UsuarioController::class, 'obtener']);
+$router->put('/api/usuarios/{id}',           [UsuarioController::class, 'actualizar']);
+$router->patch('/api/usuarios/{id}/estado',  [UsuarioController::class, 'cambiarEstado']);
+$router->put('/api/usuarios/{id}/clave',     [UsuarioController::class, 'cambiarClave']);
 
 // Dashboard (Etapa 4)
 $router->get('/api/dashboard', [DashboardController::class, 'resumen']);
