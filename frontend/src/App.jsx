@@ -11,12 +11,8 @@ import Renovaciones from './pages/Renovaciones'
 import TiposPrestamo from './pages/TiposPrestamo'
 import Usuarios from './pages/Usuarios'
 import MiCuenta from './pages/MiCuenta'
-import PaginaPendiente from './pages/PaginaPendiente'
 import NoEncontrada from './pages/NoEncontrada'
-import { NAVEGACION } from './utils/navegacion'
 
-// Las rutas de los módulos aún no desarrollados muestran una pantalla honesta de
-// "pendiente" (con su etapa). Se reemplazan una a una conforme se construye cada módulo.
 export default function App() {
   return (
     <Routes>
@@ -35,9 +31,6 @@ export default function App() {
             <Route path="/renovaciones" element={<Renovaciones />} />
             <Route path="/usuarios" element={<Usuarios />} />
           </Route>
-          {NAVEGACION.filter((n) => n.etapa).map((n) => (
-            <Route key={n.ruta} path={n.ruta} element={<PaginaPendiente modulo={n.titulo} etapa={n.etapa} />} />
-          ))}
           <Route path="*" element={<NoEncontrada />} />
         </Route>
       </Route>

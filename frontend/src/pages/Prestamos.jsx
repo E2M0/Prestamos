@@ -45,7 +45,7 @@ const enfocarPrimerError = () =>
     campo?.focus({ preventScroll: true })
   }, 60)
 
-// modo: 'apertura' (Etapa 6-7) o 'renovacion' (Etapa 9: mismo formulario + préstamos a cancelar).
+// modo: 'apertura' o 'renovacion' (mismo formulario + préstamos a cancelar).
 export default function Prestamos({ modo = 'apertura' }) {
   const { datos: catalogos, cargando, error, recargar } = useApi(obtenerCatalogosPrestamos)
 

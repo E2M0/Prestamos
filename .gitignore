@@ -34,8 +34,6 @@ coverage/
 Thumbs.db
 desktop.ini
 
+# ---------- Publicación en hosting ----------
 publicar/
-
 despliegue/config.hosting.php
-
-docs/GUIA_DEFENSA.md
