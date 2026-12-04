@@ -23,6 +23,7 @@ import CamposPersona, { CamposDireccion } from '../components/clientes/CamposPer
 import { BloqueFamiliar, ListaReferencias } from '../components/clientes/Contactos'
 import EditorTelefonos from '../components/clientes/EditorTelefonos'
 import SeccionGarante from '../components/clientes/SeccionGarante'
+import useModalUrl from '../hooks/useModalUrl'
 import '../styles/formularios.css'
 
 
@@ -80,7 +81,7 @@ const COLUMNAS = [
 function GestionClientes({ catalogos }) {
   const [version, setVersion] = useState(0)
   const [aviso, setAviso] = useState(null) // { tipo, texto }
-  const [modal, setModal] = useState(null) // null = cerrado; { id: null } = nuevo; { id: 5 } = editar
+  const [modal, setModal] = useModalUrl() // null = cerrado; { id: null } = nuevo; { id: 5 } = editar
   const [objetivoEstado, setObjetivoEstado] = useState(null)
   const [cambiandoEstado, setCambiandoEstado] = useState(false)
 

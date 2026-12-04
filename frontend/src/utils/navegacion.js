@@ -1,4 +1,4 @@
-import { Banknote, HandCoins, LayoutDashboard, RefreshCw, Tags, Users } from 'lucide-react'
+import { Banknote, HandCoins, KeyRound, LayoutDashboard, RefreshCw, Tags, UserCog, Users } from 'lucide-react'
 
 // Única fuente de verdad del menú: la usan el sidebar, el encabezado y las rutas.
 // `roles` (opcional) limita el módulo a esos roles; sin `roles` lo ve cualquier usuario con sesión.
@@ -10,6 +10,8 @@ export const NAVEGACION = [
   { ruta: '/prestamos', titulo: 'Apertura de préstamos', icono: HandCoins },
   { ruta: '/recibos', titulo: 'Recibos de ingreso', icono: Banknote },
   { ruta: '/renovaciones', titulo: 'Renovaciones', icono: RefreshCw, roles: ['Administrador'] },
+  { ruta: '/usuarios', titulo: 'Usuarios', icono: UserCog, roles: ['Administrador'] },
+  { ruta: '/cuenta', titulo: 'Mi cuenta', icono: KeyRound },
 ]
 
 export function puedeVer(modulo, usuario) {

@@ -14,3 +14,8 @@ export async function iniciarSesion(usuario, clave) {
 export async function cerrarSesion() {
   await api.post('/auth/logout')
 }
+
+// Cambia la contraseña del usuario conectado; exige la contraseña actual.
+export async function cambiarMiClave(actual, clave) {
+  await api.put('/auth/clave', { actual, clave })
+}

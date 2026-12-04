@@ -12,6 +12,7 @@ import Etiqueta from '../components/Etiqueta'
 import ListaMantenimiento from '../components/ListaMantenimiento'
 import Modal from '../components/Modal'
 import CamposTipoPrestamo from '../components/prestamos/CamposTipoPrestamo'
+import useModalUrl from '../hooks/useModalUrl'
 import '../styles/formularios.css'
 
 // Fuera del componente: ListaMantenimiento necesita una referencia estable.
@@ -26,7 +27,7 @@ const COLUMNAS = [
 export default function TiposPrestamo() {
   const [version, setVersion] = useState(0)
   const [aviso, setAviso] = useState(null) // { tipo, texto }
-  const [modal, setModal] = useState(null) // null = cerrado; { id: null } = nuevo; { id: 5 } = editar
+  const [modal, setModal] = useModalUrl() // null = cerrado; { id: null } = nuevo; { id: 5 } = editar
   const [objetivoEstado, setObjetivoEstado] = useState(null)
   const [cambiandoEstado, setCambiandoEstado] = useState(false)
 
