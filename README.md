@@ -5,8 +5,6 @@ amortización, cobrar con recibos de ingreso (imprimibles, compartibles y por co
 
 Marca del sistema: **ALTÉZZA — Créditos & Préstamos** (logo, nombre y lema configurables; ver «Marca y empresa»).
 
-**Integrantes:** _(completar)_
-
 ## Ramas del repositorio
 
 | Rama | Base de datos | Uso |
