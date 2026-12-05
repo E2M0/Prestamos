@@ -156,7 +156,7 @@ docs/                     documentación (ver abajo)
 ## Limitaciones conocidas
 
 - No hay pantalla para anular recibos (el estado «Anulado» existe en la base de datos).
-- La cookie de sesión no está marcada como `secure`: al publicar con HTTPS debe activarse (`Sesion.php`).
+- La sesión no tiene un tiempo máximo de inactividad en el servidor: dura mientras el navegador siga abierto (la cookie se borra al cerrarlo).
 - Los CHECK de la base se probaron en SQL Server y se verificó que MariaDB los guarda; en MySQL anterior a 8.0.16 se ignoran y queda
   la validación de PHP.
 - Si se cargan datos de prueba en MySQL, hay que dejar el contador de `secuencias` en el mayor número usado; si no, al crear un

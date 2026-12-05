@@ -109,9 +109,9 @@ Todas las rutas (salvo `ping`, `salud` y `login`) requieren sesión. Respuesta: 
 
 ## 7. Seguridad
 
-Consultas preparadas en todo el backend; contraseñas con `password_hash`; cookie `HttpOnly`; `config.php` fuera de Git; errores
-internos solo en el log; validación del lado del servidor aunque ya exista en React. Al publicar con HTTPS se activa la cookie
-`secure`, se cambian las contraseñas iniciales y se configuran los orígenes CORS reales.
+Consultas preparadas en todo el backend; contraseñas con `password_hash`; cookie `HttpOnly`, `SameSite=Lax` y `Secure` (se activa sola cuando la petición llega por HTTPS); `config.php` fuera de Git; errores
+internos solo en el log; validación del lado del servidor aunque ya exista en React. Al publicar se cambian las contraseñas
+iniciales y se configuran los orígenes CORS reales.
 
 ### Usuarios y contraseñas
 
