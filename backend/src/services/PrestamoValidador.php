@@ -69,9 +69,19 @@ final class PrestamoValidador
             $e['monto'] = 'El monto supera el límite de crédito disponible del cliente.';
         }
 
+        $plazoRow = $ctx['plazos'][(int) ($d['tipoPlazoId'] ?? 0)] ?? null;
+        if ($plazoRow === null) {
+            $e['tipoPlazoId'] = 'Seleccione el tipo de plazo.';
+        }
+
+        $plazoTexto = trim((string) ($d['plazo'] ?? ''));
         $plazo = filter_var($d['plazo'] ?? null, FILTER_VALIDATE_INT);
-        if ($plazo === false || $plazo < 1 || $plazo > self::MAX_CUOTAS) {
-            $e['plazo'] = 'Ingrese un número de cuotas entre 1 y ' . self::MAX_CUOTAS . '.';
+        if ($plazoRow === null) {
+            $e['plazo'] = 'Seleccione primero el tipo de plazo.';
+        } elseif ($plazoTexto === '') {
+            $e['plazo'] = 'Ingrese la cantidad de cuotas.';
+        } elseif ($plazo === false || $plazo < 1 || $plazo > self::MAX_CUOTAS) {
+            $e['plazo'] = 'La cantidad de cuotas debe ser un número entero válido.';
         }
 
         $reglas = $ctx['reglas'] ?? [];   // reglas de negocio (tabla reglas_negocio); sin regla = sin límite
@@ -81,18 +91,17 @@ final class PrestamoValidador
         }
 
         $tasa = self::numero($d['tasa'] ?? null);
-        if ($tasa === null || $tasa < 0 || $tasa > self::MAX_TASA) {
-            $e['tasa'] = 'Ingrese una tasa mensual entre 0 y ' . self::MAX_TASA . '.';
+        if ($tasa === null) {
+            $e['tasa'] = 'Ingrese la tasa de interés mensual.';
+        } elseif ($tasa < 0 || $tasa > self::MAX_TASA) {
+            $e['tasa'] = 'La tasa de interés mensual no es válida.';
         } elseif ((isset($reglas['tasa_minima']) && $tasa < (float) $reglas['tasa_minima'])
             || (isset($reglas['tasa_maxima']) && $tasa > (float) $reglas['tasa_maxima'])) {
             $e['tasa'] = 'La tasa mensual debe estar entre ' . self::pct((float) ($reglas['tasa_minima'] ?? 0)) . ' % y '
                 . self::pct((float) ($reglas['tasa_maxima'] ?? self::MAX_TASA)) . ' %.';
         }
 
-        $plazoRow = $ctx['plazos'][(int) ($d['tipoPlazoId'] ?? 0)] ?? null;
-        if ($plazoRow === null) {
-            $e['tipoPlazoId'] = 'Seleccione el tipo de plazo.';
-        } elseif ($plazo !== false && !isset($e['plazo'])) {
+        if ($plazoRow !== null && $plazo !== false && !isset($e['plazo'])) {
             // Rango de cuotas por tipo de plazo (tipos_plazo.plazo_minimo / plazo_maximo).
             $minimo = (int) ($plazoRow['plazo_minimo'] ?? 1);
             $maximo = (int) ($plazoRow['plazo_maximo'] ?? self::MAX_CUOTAS);

@@ -289,6 +289,14 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
             error={errores.monto}
             onChange={(e) => cambiar({ monto: e.target.value })}
           />
+          <CampoSelect
+            id="prestamo-tipoPlazoId"
+            etiqueta="Tipo de plazo"
+            value={form.tipoPlazoId}
+            error={errores.tipoPlazoId}
+            opciones={catalogos.tiposPlazo.map((p) => ({ valor: p.id, etiqueta: p.nombre }))}
+            onChange={(e) => cambiarPlazo(e.target.value)}
+          />
           <Campo
             id="prestamo-plazo"
             etiqueta={plazo?.plazoMinimo != null && plazo?.plazoMaximo != null ? `Plazo (cuotas, de ${plazo.plazoMinimo} a ${plazo.plazoMaximo})` : 'Plazo (cantidad de cuotas)'}
@@ -304,14 +312,6 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
             value={form.tasa}
             error={errores.tasa}
             onChange={(e) => cambiar({ tasa: e.target.value })}
-          />
-          <CampoSelect
-            id="prestamo-tipoPlazoId"
-            etiqueta="Tipo de plazo"
-            value={form.tipoPlazoId}
-            error={errores.tipoPlazoId}
-            opciones={catalogos.tiposPlazo.map((p) => ({ valor: p.id, etiqueta: p.nombre }))}
-            onChange={(e) => cambiarPlazo(e.target.value)}
           />
           <CampoSelect
             id="prestamo-tipoAmortizacionId"
