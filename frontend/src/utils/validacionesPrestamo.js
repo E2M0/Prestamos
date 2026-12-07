@@ -16,10 +16,10 @@ export const aperturaVacia = (hoy) => ({
   incluyeSabado: true,
   incluyeDomingo: true,
   tipoMora: 'Porcentaje',
-  valorMora: '',
+  valorMora: '0',
   seguroTipo: 'Fijo',
-  seguroMonto: '',
-  gastoCierre: '',
+  seguroMonto: '0',
+  gastoCierre: '0',
   gastoFinanciado: false,
   fechaApertura: hoy,
   fechaPrimerPago: '',
@@ -54,22 +54,24 @@ export function validarApertura(f, cat, credito, { omitirLimite = false } = {}) 
     e.monto = `El monto supera el límite disponible (${formatoMoneda(credito.disponible)}).`
   }
 
+  const tipoPlazo = cat.tiposPlazo.find((p) => p.id === Number(f.tipoPlazoId))
+  if (!tipoPlazo) e.tipoPlazoId = 'Seleccione el tipo de plazo.'
+
   const plazo = numero(f.plazo)
-  if (plazo === null || !Number.isInteger(plazo) || plazo < 1 || plazo > MAX_CUOTAS) {
-    e.plazo = `Ingrese un número de cuotas entre 1 y ${MAX_CUOTAS}.`
+  if (!tipoPlazo) e.plazo = 'Seleccione primero el tipo de plazo.'
+  else if (plazo === null) e.plazo = 'Ingrese la cantidad de cuotas.'
+  else if (!Number.isInteger(plazo) || plazo < 1 || plazo > MAX_CUOTAS) e.plazo = 'La cantidad de cuotas debe ser un número entero válido.'
+  else if (plazo < tipoPlazo.plazoMinimo || plazo > tipoPlazo.plazoMaximo) {
+    e.plazo = `El plazo ${tipoPlazo.nombre} permite de ${tipoPlazo.plazoMinimo} a ${tipoPlazo.plazoMaximo} cuotas.`
   }
 
   const tasa = numero(f.tasa)
-  if (tasa === null || tasa < 0 || tasa > MAX_TASA) e.tasa = `Ingrese una tasa mensual entre 0 y ${MAX_TASA}.`
+  if (tasa === null) e.tasa = 'Ingrese la tasa de interés mensual.'
+  else if (tasa < 0 || tasa > MAX_TASA) e.tasa = 'La tasa de interés mensual no es válida.'
   else if ((reglas.tasa_minima !== undefined && tasa < reglas.tasa_minima) || (reglas.tasa_maxima !== undefined && tasa > reglas.tasa_maxima)) {
     e.tasa = `La tasa mensual debe estar entre ${pct(reglas.tasa_minima ?? 0)} % y ${pct(reglas.tasa_maxima ?? MAX_TASA)} %.`
   }
 
-  const tipoPlazo = cat.tiposPlazo.find((p) => p.id === Number(f.tipoPlazoId))
-  if (!tipoPlazo) e.tipoPlazoId = 'Seleccione el tipo de plazo.'
-  else if (!e.plazo && (plazo < tipoPlazo.plazoMinimo || plazo > tipoPlazo.plazoMaximo)) {
-    e.plazo = `El plazo ${tipoPlazo.nombre} permite de ${tipoPlazo.plazoMinimo} a ${tipoPlazo.plazoMaximo} cuotas.`
-  }
   if (!cat.tiposAmortizacion.some((a) => a.id === Number(f.tipoAmortizacionId))) {
     e.tipoAmortizacionId = 'Seleccione el tipo de amortización.'
   }
