@@ -5,10 +5,11 @@ permite cerrar sesión.
 
 ## Convenciones de la interfaz
 
-- En **Clientes** y **Tipos de préstamo**, la lista se ve en la pantalla con su buscador y sus botones *Editar* e *Inactivar*; el formulario se abre en una ventana (modal) con *Nuevo* o *Editar*.
+- En **Clientes**, **Tipos de préstamo** y **Usuarios**, la lista se ve en la pantalla con su buscador y sus botones *Editar* e *Inactivar*; el formulario se abre en una ventana (modal) con *Nuevo* o *Editar*.
 - En las demás pantallas, elegir un registro se hace con un botón *Buscar / Seleccionar*: se abre una ventana con buscador y lista y se elige con **doble clic** sobre la fila (o un clic y el botón *Seleccionar*).
+- La ventana abierta queda en la dirección de la página: si recarga, sigue abierta. Si hay cambios sin guardar, al cerrarla se pide confirmar si desea descartarlos.
 - Los campos con error se marcan en rojo con el motivo. Los mensajes verdes confirman una acción.
-- Nada importante se borra: los clientes y los tipos de préstamo se **inactivan**; los préstamos cambian de estado.
+- Nada importante se borra: los clientes, los tipos de préstamo y los usuarios se **inactivan**; los préstamos cambian de estado.
 
 ## Dashboard
 Seis indicadores (clientes activos, préstamos activos, capital colocado, pagos recibidos, cuotas vencidas y mora pendiente), tres
@@ -58,6 +59,17 @@ La lista muestra los tipos con su cantidad de préstamos. *Nuevo* y *Editar* abr
 3. Complete las condiciones del **préstamo nuevo** igual que en una apertura. Su monto debe cubrir los saldos a cancelar.
 4. **Calcular** muestra los saldos, el descuento (lo que no se cobra) y el **desembolso final** (desembolso del nuevo − saldos).
 5. **Renovar** y confirme: se generan los recibos de cancelación, los préstamos anteriores pasan a *Renovado* y se crea el nuevo, todo junto o nada.
+
+## Usuarios (solo Administrador)
+1. La lista muestra usuario, nombre, rol y estado, con buscador y filtro de estado.
+2. **Nuevo:** indique usuario (letras, números, punto, guion y guion bajo; 3 a 50), nombre completo (sin números), rol (*Administrador* o *Cajero*) y contraseña con su confirmación.
+3. **Editar:** puede cambiar nombre y rol; el usuario no se puede cambiar. Deje las contraseñas vacías para conservar la actual; si las llena, se restablece la contraseña de ese usuario.
+4. Al crear un Administrador, o al dar o quitar ese rol a un usuario, se pide **su propia contraseña** para confirmar.
+5. **Inactivar** o **Activar** con el botón de la fila. Un usuario inactivo no puede entrar. No puede inactivarse ni cambiarse el rol a sí mismo, y siempre debe quedar un Administrador activo.
+6. Contraseña válida: mínimo 8 caracteres con mayúscula, minúscula y número.
+
+## Mi cuenta (todos los roles)
+Muestra su nombre, usuario, rol y estado. En *Seguridad de la cuenta* escriba su contraseña actual, la nueva y su confirmación, y presione *Actualizar contraseña*. La nueva debe cumplir la regla de contraseñas y ser distinta de la actual.
 
 ## Estados
 - **Cuota:** Pendiente · Parcial (con pagos) · Vencida (fecha pasada sin pagos) · Pagada (todo cubierto, incluida la mora).

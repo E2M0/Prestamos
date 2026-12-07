@@ -82,6 +82,8 @@ Todas las rutas (salvo `ping`, `salud` y `login`) requieren sesión. Respuesta: 
 |---|---|
 | `GET /api/ping`, `/api/salud` | API viva / conexión a SQL Server |
 | `POST /api/auth/login`, `/logout`; `GET /api/auth/yo` | Sesión |
+| `PUT /api/auth/clave` | Cambio de la propia contraseña (pide la actual; cualquier rol) |
+| `GET /api/usuarios`; `POST`, `PUT /api/usuarios/{id}`; `PATCH …/estado`; `PUT …/clave` | Usuarios y restablecer contraseña (solo Administrador) |
 | `GET /api/dashboard` | Indicadores, gráficos y actividad reciente |
 | `GET /api/clientes`, `/clientes/{id}`; `POST`, `PUT /api/clientes/{id}`; `PATCH …/estado` | Clientes y garantes |
 | `GET /api/personas/buscar` | Búsqueda de persona por documento (garante) |
@@ -99,7 +101,7 @@ Todas las rutas (salvo `ping`, `salud` y `login`) requieren sesión. Respuesta: 
 ## 6. Frontend
 
 - `pages/` una pantalla por módulo; `components/` piezas reutilizables (`Modal`, `ModalConsulta`, `Tabla`, `Campo`, `ConfirmDialog`, `Alerta`…).
-- `ModalConsulta` es el modal de búsqueda para elegir un registro (buscador + lista; doble clic o botón Seleccionar). `ListaMantenimiento` es la lista reutilizable de los mantenimientos (buscador, filtro de estado, Nuevo y botones Editar e Inactivar por fila); Clientes y Tipos de préstamo abren su formulario dentro de un `Modal` desde esa lista.
+- `ModalConsulta` es el modal de búsqueda para elegir un registro (buscador + lista; doble clic o botón Seleccionar). `ListaMantenimiento` es la lista reutilizable de los mantenimientos (buscador, filtro de estado, Nuevo y botones Editar e Inactivar por fila); Clientes, Tipos de préstamo y Usuarios abren su formulario dentro de un `Modal` desde esa lista. El hook `useModalUrl` guarda el modal abierto en la URL (`?modal=nuevo`, `?modal=editar&id=N`): abrir agrega una entrada al historial y cerrar la reemplaza. El formulario de usuarios compara su estado con el inicial y, si hay cambios, usa `ConfirmDialog` antes de cerrar.
 - `services/` encapsula las llamadas Axios; `utils/validaciones*.js` repiten las validaciones del servidor con las mismas claves de error.
 - La renovación reutiliza el formulario de apertura (`Prestamos.jsx` con `modo="renovacion"`).
 - Impresión: el recibo se monta en una zona aparte y el CSS de impresión oculta el resto; `@page` cambia entre A4 y 80 mm.
@@ -107,10 +109,14 @@ Todas las rutas (salvo `ping`, `salud` y `login`) requieren sesión. Respuesta: 
 
 ## 7. Seguridad
 
-Consultas preparadas en todo el backend; contraseñas con `password_hash`; cookie `HttpOnly`; `config.php` fuera de Git; errores
-internos solo en el log; validación del lado del servidor aunque ya exista en React. Al publicar con HTTPS se activa la cookie
-`secure`, se cambian las contraseñas iniciales y se configuran los orígenes CORS reales.
+Consultas preparadas en todo el backend; contraseñas con `password_hash`; cookie `HttpOnly`, `SameSite=Lax` y `Secure` (se activa sola cuando la petición llega por HTTPS); `config.php` fuera de Git; errores
+internos solo en el log; validación del lado del servidor aunque ya exista en React. Al publicar se cambian las contraseñas
+iniciales y se configuran los orígenes CORS reales.
+
+### Usuarios y contraseñas
+
+`UsuarioService` concentra las reglas: roles válidos (Administrador y Cajero), contraseña de mínimo 8 caracteres con mayúscula, minúscula y número, nombre con letras, usuario de 3 a 50 caracteres permitidos, y protección del administrador (no puede inactivarse ni quitarse el rol a sí mismo y siempre queda uno activo). Dar o quitar el rol Administrador, o crear uno, exige `claveAdmin`, que se verifica con `password_verify` contra el usuario de la sesión. Restablecer la clave de otro usuario es exclusivo del Administrador; la propia clave se cambia en `PUT /api/auth/clave` con la actual. Los usuarios nunca se eliminan: solo pasan a Activo o Inactivo.
 
 ## 8. Pruebas
 
-Las pruebas automatizadas están en `tests/` y se ejecutan con `php tests/ejecutar.php` (cálculo de amortizaciones, pagos, cancelaciones, reglas de negocio y reglas de crédito; no necesitan base de datos).
+Las pruebas automatizadas están en `tests/` y se ejecutan con `php tests/ejecutar.php` (cálculo de amortizaciones, pagos, cancelaciones, reglas de negocio reglas de crédito y reglas de usuarios; no necesitan base de datos).

@@ -26,7 +26,7 @@ en https://www.infinityfree.com antes de registrarse.
 6. **Subir por FTP** (FileZilla; datos en el panel del hosting): todo el contenido de `publicar\htdocs` a la carpeta
    `htdocs` del hosting. Incluya los archivos que empiezan con punto (`.htaccess`, `app\.htaccess`).
 7. **Abrir** `https://su-subdominio.infinityfreeapp.com` (o el que le asignen) y entrar con `administrador` / `Admin123*`.
-   **Cambie esa clave** (ver abajo) antes de compartir el enlace.
+   **Cambie esa clave** en *Mi cuenta* antes de compartir el enlace.
 
 ## Estructura en el hosting
 ```
@@ -37,17 +37,14 @@ htdocs/
      src/ (incluye config/config.php con las claves), lib/, logs/
 ```
 
-## Cambiar la clave de un usuario
-Genere el hash en su PC: `php -r "echo password_hash('NuevaClave', PASSWORD_DEFAULT);"` y en phpMyAdmin (pestaña SQL):
+## Usuarios y contraseñas
+Los usuarios se gestionan desde la pantalla **Usuarios** (solo Administrador) y cada uno cambia su contraseña en **Mi cuenta**. Los scripts de datos base crean `administrador` y `cajero`; cambie sus contraseñas al entrar por primera vez.
+Si se perdiera el acceso del único administrador, genere un hash en su PC: `php -r "echo password_hash('NuevaClave1', PASSWORD_DEFAULT);"` y en phpMyAdmin (pestaña SQL):
 ```sql
 UPDATE usuarios SET clave_hash = 'PEGUE_EL_HASH' WHERE usuario = 'administrador';
 ```
-Crear otro usuario:
-```sql
-INSERT INTO usuarios (usuario, nombre, clave_hash, rol) VALUES ('amigo1', 'Amigo Uno', 'HASH', 'Cajero');
-```
 
-## Qué cambió respecto a SQL Server (para la defensa)
+## Qué cambió respecto a SQL Server
 | SQL Server | MySQL |
 |---|---|
 | `SEQUENCE` (números PR-/RC-) | tabla `secuencias` + `UPDATE ... LAST_INSERT_ID(valor + 1)` (atómico) |
@@ -62,10 +59,11 @@ INSERT INTO usuarios (usuario, nombre, clave_hash, rol) VALUES ('amigo1', 'Amigo
 ## Lista de comprobación tras publicar
 1. El login funciona y el dashboard muestra cifras (si cargó `03_datos_prueba.sql`: 11 clientes, 6 préstamos activos).
 2. `https://su-sitio/api/salud` responde `baseDatos: conectada`.
-3. Crear un cliente y buscarlo en el modal.
-4. Abrir un préstamo (prueba el contador `secuencias` y el bloqueo `FOR UPDATE`).
-5. Cobrar un recibo e imprimirlo.
-6. Renovar un préstamo.
+3. Entrar como administrador, abrir Usuarios y Mi cuenta.
+4. Crear un cliente y buscarlo en el modal.
+5. Abrir un préstamo (prueba el contador `secuencias` y el bloqueo `FOR UPDATE`).
+6. Cobrar un recibo e imprimirlo.
+7. Renovar un préstamo.
 Si algo falla, el detalle técnico queda en `app/logs/` (descárguelo por FTP) y el mensaje de la pantalla.
 
 ## Límites

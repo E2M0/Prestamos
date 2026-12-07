@@ -3,8 +3,7 @@ declare(strict_types=1);
 
 /**
  * Fechas de pago según el tipo de plazo. Es la ÚNICA fuente de este cálculo:
- * la apertura la usa para sugerir la fecha del primer pago y la Etapa 7 la reutilizará
- * para fechar todas las cuotas.
+ * la apertura la usa para sugerir la fecha del primer pago y para fechar todas las cuotas.
  *
  * $plazo = fila de tipos_plazo: dias_periodo, meses_periodo, permite_excluir_fines_semana.
  *  - meses_periodo > 0  : se avanza por meses de calendario (31 de enero + 1 mes = 28/29 de febrero).

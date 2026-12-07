@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 /**
  * Apoyo de la pantalla de apertura de préstamos.
- * (El cálculo de la tabla de amortización y el guardado se construyen en la Etapa 7.)
  */
 final class PrestamoService
 {

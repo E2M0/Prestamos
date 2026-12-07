@@ -5,6 +5,8 @@ amortización, cobrar con recibos de ingreso (imprimibles, compartibles y por co
 
 Marca del sistema: **ALTÉZZA — Créditos & Préstamos** (logo, nombre y lema configurables; ver «Marca y empresa»).
 
+**Autor:** Elian
+
 ## Ramas del repositorio
 
 | Rama | Base de datos | Uso |
@@ -42,8 +44,12 @@ los maestros (clientes, préstamos, tipos) **no se eliminan**, cambian de estado
 - **Recibos de ingreso:** pago normal, abono a capital (reducir cuota o plazo) y solo mora; impresión en **A4 o POS 80 mm** con el
   diseño de la empresa, y envío **por correo** con el recibo en HTML.
 - **Renovaciones** de préstamos (solo Administrador).
-- **Roles:** el *Cajero* opera el día a día; el *Administrador* además define tipos de préstamo y autoriza renovaciones.
+- **Usuarios** (solo Administrador): lista con buscador y filtro de estado; crear, editar, activar e inactivar desde un modal. Los usuarios no se eliminan. Dar o quitar el rol Administrador exige la contraseña del administrador que hace el cambio.
+- **Mi cuenta** (todos los roles): datos de la cuenta y cambio de la propia contraseña, que pide la contraseña actual.
+- **Contraseñas:** mínimo 8 caracteres con mayúscula, minúscula y número; se guardan con `password_hash`.
+- **Roles:** el *Cajero* opera el día a día; el *Administrador* además define tipos de préstamo, autoriza renovaciones y gestiona usuarios.
   Se exige en la API (403) y se oculta en el menú.
+- **Ventanas (modales):** el formulario abierto queda registrado en la URL (`?modal=nuevo` o `?modal=editar&id=N`), de modo que recargar la página lo mantiene; los formularios con cambios sin guardar piden confirmación antes de cerrarse.
 
 ## Requisitos
 
@@ -149,9 +155,8 @@ docs/                     documentación (ver abajo)
 
 ## Limitaciones conocidas
 
-- No hay pantalla para gestionar usuarios (crear, cambiar clave o desactivar): los dos usuarios vienen del script de datos base.
 - No hay pantalla para anular recibos (el estado «Anulado» existe en la base de datos).
-- La cookie de sesión no está marcada como `secure`: al publicar con HTTPS debe activarse (`Sesion.php`).
+- La sesión no tiene un tiempo máximo de inactividad en el servidor: dura mientras el navegador siga abierto (la cookie se borra al cerrarlo).
 - Los CHECK de la base se probaron en SQL Server y se verificó que MariaDB los guarda; en MySQL anterior a 8.0.16 se ignoran y queda
   la validación de PHP.
 - Si se cargan datos de prueba en MySQL, hay que dejar el contador de `secuencias` en el mayor número usado; si no, al crear un
