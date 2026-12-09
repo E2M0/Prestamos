@@ -18,6 +18,8 @@
 .tabla--plana tbody tr { cursor: default; }
 .tabla--plana tbody tr:hover { background: transparent; }
 .tabla__num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* `.tabla th` fija text-align: left con más especificidad; esta regla alinea también el encabezado de las columnas numéricas. */
+.tabla th.tabla__num { text-align: right; }
 .tabla__contenedor--alto { max-height: 440px; overflow: auto; }
 .tabla__contenedor--alto th { position: sticky; top: 0; z-index: 1; }
 
