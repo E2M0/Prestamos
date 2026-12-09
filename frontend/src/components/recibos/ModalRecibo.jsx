@@ -12,6 +12,10 @@ import { FORMATOS, NOMBRE_TIPO } from '../../utils/validacionesRecibo'
 import ReciboImprimible from './ReciboImprimible'
 import '../../styles/recibos.css'
 
+// Modal de un recibo ya registrado: vista previa, formato de impresión, compartir y envío por correo.
+// Los datos del recibo los entrega el servidor; este componente no recalcula montos.
+
+// Validación de formato de correo del lado del cliente; el servidor valida de nuevo al enviar.
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function textoParaCompartir(r) {
@@ -30,6 +34,7 @@ export default function ModalRecibo({ abierto, recibo: inicial, onCerrar }) {
   return <Contenido inicial={inicial} onCerrar={onCerrar} />
 }
 
+// Contenido vive en un componente aparte para que su estado se reinicie cada vez que el modal se abre.
 function Contenido({ inicial, onCerrar }) {
   const [recibo, setRecibo] = useState(inicial)
   const [correo, setCorreo] = useState(inicial.correo || '')
@@ -47,6 +52,7 @@ function Contenido({ inicial, onCerrar }) {
     return () => zona.remove()
   }, [zona])
 
+    // Se actualiza la pantalla de inmediato y la preferencia se guarda en el servidor; si falla, se informa el error.
   async function cambiarFormato(formato) {
     setRecibo((r) => ({ ...r, formato })) // cambio inmediato en pantalla
     try {
@@ -70,6 +76,7 @@ function Contenido({ inicial, onCerrar }) {
 
   async function compartir() {
     const texto = textoParaCompartir(recibo)
+        // Usa el menú nativo de compartir si existe; si no (o falla), abre WhatsApp con el resumen.
     if (navigator.share) {
       try {
         await navigator.share({ title: `Recibo ${recibo.numero}`, text: texto })
@@ -155,6 +162,7 @@ function Contenido({ inicial, onCerrar }) {
           <ReciboImprimible recibo={recibo} formato={recibo.formato} />
         </div>
       </Modal>
+      {/* Copia del recibo que se imprime: va en la zona del body para que el CSS de impresión oculte lo demás */}
       {createPortal(<ReciboImprimible recibo={recibo} formato={recibo.formato} />, zona)}
     </>
   )

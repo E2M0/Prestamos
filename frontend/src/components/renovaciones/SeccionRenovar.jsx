@@ -3,15 +3,19 @@ import EstadoVacio from '../EstadoVacio'
 import { formatoMoneda } from '../../utils/formato'
 import '../../styles/renovaciones.css'
 
+// Bases de saldo que el servidor acepta para cancelar un préstamo al renovarlo.
 export const BASES_SALDO = [
   { valor: 'Capital pendiente', etiqueta: 'Capital pendiente' },
   { valor: 'Balance a la fecha', etiqueta: 'Balance a la fecha' },
   { valor: 'Balance general', etiqueta: 'Balance general' },
 ]
+// Máximo de préstamos que se pueden renovar en una sola operación.
 export const MAX_RENOVAR = 3
 
 // Selección de los préstamos a renovar y de la base de saldo de cada uno. Los saldos los calcula el servidor.
 export default function SeccionRenovar({ renovables, renovar, onCambiar, error }) {
+    // Estado controlado por el padre: renovar es una lista de { prestamoId, base }. Se alcanza el máximo al llegar a MAX_RENOVAR
+    // y entonces solo se pueden desmarcar los ya elegidos.
   const elegidos = new Map(renovar.map((r) => [r.prestamoId, r.base]))
   const llenos = renovar.length >= MAX_RENOVAR
 
@@ -19,6 +23,7 @@ export default function SeccionRenovar({ renovables, renovar, onCambiar, error }
     return <EstadoVacio compacto titulo="Sin préstamos activos" texto="El cliente no tiene préstamos activos para renovar." />
   }
 
+    // Al marcar un préstamo se agrega sin base; la base se debe elegir después (se valida al calcular).
   function alternar(id, marcado) {
     onCambiar(marcado ? [...renovar, { prestamoId: id, base: '' }] : renovar.filter((r) => r.prestamoId !== id))
   }

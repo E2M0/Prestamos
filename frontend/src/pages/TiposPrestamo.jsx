@@ -15,6 +15,9 @@ import CamposTipoPrestamo from '../components/prestamos/CamposTipoPrestamo'
 import useModalUrl from '../hooks/useModalUrl'
 import '../styles/formularios.css'
 
+// Mantenimiento de tipos de préstamo (solo Administrador). Un tipo inactivo no se ofrece en préstamos nuevos.
+// Las validaciones del formulario se repiten en el servidor.
+
 // Fuera del componente: ListaMantenimiento necesita una referencia estable.
 const COLUMNAS = [
   { clave: 'nombre', titulo: 'Nombre' },
@@ -25,6 +28,7 @@ const COLUMNAS = [
 
 // Pantalla: lista de tipos de préstamo con sus acciones; el formulario se abre en un modal.
 export default function TiposPrestamo() {
+    // version se incrementa para que ListaMantenimiento vuelva a cargar los datos.
   const [version, setVersion] = useState(0)
   const [aviso, setAviso] = useState(null) // { tipo, texto }
   const [modal, setModal] = useModalUrl() // null = cerrado; { id: null } = nuevo; { id: 5 } = editar
@@ -39,6 +43,7 @@ export default function TiposPrestamo() {
     recargarLista()
   }
 
+    // Alterna Activo/Inactivo; los préstamos ya registrados con el tipo no cambian.
   async function confirmarCambioEstado() {
     const nuevoEstado = objetivoEstado.estado === 'Activo' ? 'Inactivo' : 'Activo'
     setCambiandoEstado(true)
@@ -101,6 +106,7 @@ function FormularioTipo({ tipoId, onCerrar, onGuardado }) {
   const [cargandoFicha, setCargandoFicha] = useState(Boolean(tipoId))
   const esEdicion = Boolean(tipo.id)
 
+    // Al editar, carga la ficha del tipo; 'vigente' evita actualizar el estado si el modal se cerró antes de recibir la respuesta.
   useEffect(() => {
     if (!tipoId) return undefined
     let vigente = true

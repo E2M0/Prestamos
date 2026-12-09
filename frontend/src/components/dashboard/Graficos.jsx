@@ -4,6 +4,8 @@ import {
 import EstadoVacio from '../EstadoVacio'
 import { formatoCompacto, formatoMoneda } from '../../utils/formato'
 
+// Gráficos del dashboard (Recharts). Solo representan los datos que devuelve /api/dashboard; no calculan nada.
+
 // Colores en JS (las gráficas dibujan SVG): verdes para lo "sano", grises para lo neutro.
 const COLORES_ESTADO = { Activo: '#059669', Saldado: '#9ca3af', Renovado: '#6ee7b7' }
 const COLORES_TIPO = ['#059669', '#6ee7b7', '#9ca3af', '#d1d5db', '#047857']
@@ -30,6 +32,7 @@ export function GraficoEstados({ datos }) {
   )
 }
 
+// Ingresos de los últimos 6 meses; el tooltip muestra el periodo completo (periodoTexto) en lugar de la etiqueta corta del eje.
 export function GraficoIngresos({ datos }) {
   if (!datos.some((d) => d.total > 0)) {
     return <EstadoVacio compacto titulo="Sin pagos en los últimos 6 meses" />

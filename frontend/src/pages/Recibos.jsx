@@ -22,6 +22,10 @@ import {
 } from '../utils/validacionesRecibo'
 import '../styles/recibos.css'
 
+// Pantalla de cobro: se elige un préstamo, se calcula cómo se aplicaría el pago y, tras confirmar, se registra y se muestra el recibo.
+// Todo cálculo de mora, interés y capital lo hace el servidor (PHP); aquí solo se validan datos y se muestran resultados.
+
+// Valores iniciales del formulario de pago.
 const FORMULARIO_VACIO = { tipoPago: 'normal', monto: '', modalidad: '', formato: 'A4', observacion: '' }
 
 const COLUMNAS_PRESTAMOS = [
@@ -42,6 +46,7 @@ const FILTROS_PRESTAMOS = [{
   ],
 }]
 
+// Flujo: elegir préstamo -> Calcular pago (vista previa) -> Cobrar (confirmación) -> recibo.
 export default function Recibos() {
   const [cuenta, setCuenta] = useState(null)
   const [cargandoCuenta, setCargandoCuenta] = useState(false)
@@ -56,6 +61,8 @@ export default function Recibos() {
   const [recibo, setRecibo] = useState(null)
 
   const prestamo = cuenta?.prestamo ?? null
+    // La vista previa solo es válida mientras el formulario no cambie: se compara su firma con la actual.
+    // Si el usuario modifica algo, debe volver a calcular antes de poder cobrar.
   const firma = useMemo(() => JSON.stringify(form), [form])
   const previaVigente = previa && previa.firma === firma ? previa.datos : null
 
@@ -105,6 +112,7 @@ export default function Recibos() {
     setMensaje({ tipo: 'error', texto: e.message })
   }
 
+    // Valida en el cliente (misma regla que el servidor) y pide el cálculo al servidor.
   async function calcular() {
     setMensaje(null)
     const v = validarPago(form, prestamo)
@@ -122,6 +130,7 @@ export default function Recibos() {
     }
   }
 
+    // Registra el pago. Tras guardar se limpia el formulario y se recarga la cuenta para reflejar el nuevo saldo.
   async function cobrar() {
     setCobrando(true)
     try {
@@ -151,6 +160,7 @@ export default function Recibos() {
   }
 
   const r = cuenta?.resumen
+  // Solo un préstamo Activo admite pagos; los Saldados o Renovados quedan en solo lectura.
   const activo = prestamo?.estado === 'Activo'
 
   return (

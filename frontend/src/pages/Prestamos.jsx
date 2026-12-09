@@ -38,12 +38,18 @@ const COLUMNAS_CLIENTES = [
   { clave: 'clasificacion', titulo: 'Clasif.', render: (f) => f.clasificacion || '—' },
 ]
 
+// Pantalla de apertura de préstamos y, con modo='renovacion', de renovación de préstamos existentes.
+// La amortización, la mora y los desembolsos se calculan en el servidor (PHP); aquí se capturan datos, se validan y se muestran.
+
+// Tras un error de validación, lleva la vista al primer campo marcado como inválido.
 const enfocarPrimerError = () =>
   setTimeout(() => {
     const campo = document.querySelector('[aria-invalid="true"]')
     campo?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     campo?.focus({ preventScroll: true })
   }, 60)
+
+// Carga los catálogos (tipos, plazos, amortización, mora, seguro) y renderiza el formulario cuando están listos.
 
 // modo: 'apertura' o 'renovacion' (mismo formulario + préstamos a cancelar).
 export default function Prestamos({ modo = 'apertura' }) {
@@ -70,6 +76,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
   const [consultaAbierta, setConsultaAbierta] = useState(false)
   const [tipoNuevoAbierto, setTipoNuevoAbierto] = useState(false)
   const [cargandoCredito, setCargandoCredito] = useState(false)
+    // Flujo: seleccionar cliente -> Calcular (el servidor devuelve la tabla) -> Guardar/Renovar con confirmación.
   const [calculo, setCalculo] = useState(null) // { cuotas, resumen } devuelto por el servidor
   const [huella, setHuella] = useState('') // datos con los que se hizo el cálculo
   const [calculando, setCalculando] = useState(false)
@@ -78,6 +85,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
   const [renovables, setRenovables] = useState([]) // préstamos activos del cliente (solo renovación)
   const [renovar, setRenovar] = useState([]) // [{ prestamoId, base }]
 
+    // Plazo seleccionado, con sus reglas (rango de cuotas y si permite excluir fines de semana).
   const plazo = catalogos.tiposPlazo.find((p) => p.id === Number(form.tipoPlazoId))
   const cambiar = (parcial) => setForm((f) => ({ ...f, ...parcial }))
 
@@ -116,6 +124,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
     setMensaje(null)
   }
 
+    // Carga el crédito del cliente (límite, disponible, garante). En renovación trae además sus préstamos activos.
   async function seleccionarCliente(fila) {
     setConsultaAbierta(false)
     setMensaje(null)
@@ -151,6 +160,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
     setMensaje({ tipo: 'exito', texto: `Tipo de préstamo "${tipo.nombre}" creado y seleccionado.` })
   }
 
+    // Valida en el cliente (el servidor repite estas validaciones) y solicita el cálculo; la tabla mostrada es la del servidor.
   async function calcular() {
     setMensaje(null)
     const nuevos = validarApertura(form, catalogos, credito, { omitirLimite: renov })
@@ -184,6 +194,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
     }
   }
 
+    // Registra el préstamo (o la renovación) y reinicia el formulario con un mensaje de resumen.
   async function guardar() {
     setGuardando(true)
     try {
@@ -268,6 +279,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
 
       <SeccionForm titulo={`Condiciones del préstamo${renov ? ' nuevo' : ''}`}>
         <div className="rejilla">
+          {/* Permite crear un tipo de préstamo sin salir del formulario */}
           <div className="campo-con-accion">
             <CampoSelect
               id="prestamo-tipoPrestamoId"
@@ -420,6 +432,7 @@ function FormularioApertura({ catalogos, alCrearTipo, modo }) {
         </div>
       </SeccionForm>
 
+      {/* La tabla solo se muestra si coincide con los datos actuales; si cambiaron, se exige calcular otra vez */}
       <SeccionForm titulo="Tabla de amortización">
         {calculoVigente ? (
           <>

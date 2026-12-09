@@ -2,6 +2,7 @@ import EstadoVacio from '../EstadoVacio'
 import Etiqueta from '../Etiqueta'
 import { formatoFechaHora, formatoMoneda } from '../../utils/formato'
 
+// Lista de los últimos movimientos del dashboard (recibos y aperturas de préstamo) tal como los entrega el servidor.
 export default function ActividadReciente({ items }) {
   if (!items.length) return <EstadoVacio compacto titulo="Todavía no hay actividad" />
   return (

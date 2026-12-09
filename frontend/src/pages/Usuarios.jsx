@@ -17,6 +17,9 @@ import SeccionForm from '../components/SeccionForm'
 import useModalUrl from '../hooks/useModalUrl'
 import '../styles/formularios.css'
 
+// Administración de usuarios del sistema (ruta restringida al rol Administrador en App.jsx).
+// Las reglas de contraseña y de rol se validan aquí y de nuevo en el servidor.
+
 // Fuera del componente: ListaMantenimiento necesita una referencia estable.
 const COLUMNAS = [
   { clave: 'usuario', titulo: 'Usuario' },
@@ -28,6 +31,7 @@ const OPCIONES_ROL = ROLES.map((r) => ({ valor: r, etiqueta: r }))
 
 // Pantalla (solo Administrador): lista de usuarios con sus acciones; el formulario se abre en un modal.
 export default function Usuarios() {
+    // version se incrementa para que ListaMantenimiento vuelva a cargar los datos tras guardar o cambiar estado.
   const [version, setVersion] = useState(0)
   const [aviso, setAviso] = useState(null) // { tipo, texto }
   const [modal, setModal] = useModalUrl() // null = cerrado; { id: null } = nuevo; { id: 5 } = editar
@@ -42,6 +46,7 @@ export default function Usuarios() {
     recargarLista()
   }
 
+    // Alterna Activo/Inactivo. Un usuario inactivo no puede iniciar sesión; sus datos no se borran.
   async function confirmarCambioEstado() {
     const nuevoEstado = objetivoEstado.estado === 'Activo' ? 'Inactivo' : 'Activo'
     setCambiandoEstado(true)
@@ -108,6 +113,7 @@ function FormularioUsuario({ usuarioId, onCerrar, onGuardado }) {
   const esEdicion = Boolean(usuario.id)
   const cambiar = (parcial) => setUsuario((u) => ({ ...u, ...parcial }))
 
+    // Al editar, carga la ficha del usuario; 'vigente' evita actualizar el estado si el modal se cerró antes de recibir la respuesta.
   useEffect(() => {
     if (!usuarioId) return undefined
     let vigente = true
@@ -128,6 +134,7 @@ function FormularioUsuario({ usuarioId, onCerrar, onGuardado }) {
   async function guardar() {
     setMensaje(null)
     const nuevos = validarUsuario(usuario)
+        // En edición la contraseña solo se valida y se envía si se escribió algo; va en una llamada aparte.
     const cambiaClave = esEdicion && (usuario.clave !== '' || usuario.confirmarClave !== '')
     if (cambiaClave) Object.assign(nuevos, validarClave(usuario.clave, usuario.confirmarClave))
     setErrores(nuevos)
@@ -147,6 +154,7 @@ function FormularioUsuario({ usuarioId, onCerrar, onGuardado }) {
     }
   }
 
+    // Campos editables comparados con sus valores iniciales para detectar cambios sin guardar.
   const hayCambios = useMemo(
     () => ['usuario', 'nombre', 'rol', 'clave', 'confirmarClave', 'claveAdmin'].some((k) => usuario[k] !== inicial[k]),
     [usuario, inicial],
