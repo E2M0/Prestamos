@@ -1,8 +1,11 @@
 import { formatoFecha, formatoFechaHora, formatoMoneda } from '../../utils/formato'
 import { NOMBRE_TIPO } from '../../utils/validacionesRecibo'
 
+// Diseño del comprobante de pago en dos formatos: hoja A4 o rollo POS de 80 mm.
+
 // Recibo listo para imprimir. formato: 'A4' | 'POS80'. Solo muestra datos que ya calculó el servidor.
 export default function ReciboImprimible({ recibo, formato }) {
+    // Solo se listan los conceptos con valor mayor que cero.
   const componentes = [
     ['Mora', recibo.totalMora],
     ['Interés', recibo.totalInteres],
@@ -64,6 +67,7 @@ export default function ReciboImprimible({ recibo, formato }) {
         </thead>
         <tbody>
           {recibo.detalle.map((d, i) => {
+                        // Suma de los conceptos de la línea; los valores individuales ya vienen del servidor.
             const total = d.mora + d.interes + d.seguro + d.gasto + d.capital
             return (
               <tr key={i}>

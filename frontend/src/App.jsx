@@ -13,11 +13,14 @@ import Usuarios from './pages/Usuarios'
 import MiCuenta from './pages/MiCuenta'
 import NoEncontrada from './pages/NoEncontrada'
 
+// Define el árbol de rutas: /login es público; el resto exige sesión y cuelga del layout principal.
+// Las rutas de administración se protegen además por rol.
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
 
+      {/* Todo lo anidado aquí requiere sesión iniciada (RutaProtegida redirige a /login si no la hay) */}
       <Route element={<RutaProtegida />}>
         <Route element={<LayoutPrincipal />}>
           <Route index element={<Dashboard />} />
@@ -35,6 +38,7 @@ export default function App() {
         </Route>
       </Route>
 
+      {/* Alias: algunos servidores estáticos abren index.html directamente */}
       <Route path="/index.html" element={<Navigate to="/" replace />} />
     </Routes>
   )

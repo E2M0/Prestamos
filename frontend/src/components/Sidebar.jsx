@@ -4,6 +4,8 @@ import useAutenticacion from '../hooks/useAutenticacion'
 import useEmpresa from '../hooks/useEmpresa'
 import LogoEmpresa from './LogoEmpresa'
 
+// Menú lateral. Muestra solo las opciones que el rol del usuario puede ver (ver utils/navegacion).
+// En pantallas pequeñas se abre y cierra con las props abierto/onCerrar.
 export default function Sidebar({ abierto, onCerrar }) {
   const { usuario } = useAutenticacion()
   const empresa = useEmpresa()
@@ -32,9 +34,8 @@ export default function Sidebar({ abierto, onCerrar }) {
             </NavLink>
           ))}
         </nav>
-
-     
       </aside>
+      {/* Fondo oscuro que cierra el menú al hacer clic fuera (aplica en vista móvil) */}
       {abierto && <div className="sidebar__fondo" onClick={onCerrar} aria-hidden="true" />}
     </>
   )

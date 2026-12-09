@@ -15,10 +15,12 @@ const COLUMNAS_CUOTAS = [
   { clave: 'estado', titulo: 'Estado', render: (c) => <Etiqueta estado={c.estado} /> },
 ]
 
+// Muestra el estado de cuenta de un préstamo. Los importes (pendiente, mora, vencido) vienen calculados por el servidor.
 // Resumen del préstamo, cuotas y recibos anteriores.
 export default function PanelCuenta({ cuenta, onAbrirRecibo }) {
   const { prestamo: p, resumen: r, cuotas, historial } = cuenta
 
+  // Doble clic sobre un recibo anterior lo abre en el modal de recibo (onAbrirRecibo).
   const columnasHistorial = [
     { clave: 'numero', titulo: 'Recibo' },
     { clave: 'fecha', titulo: 'Fecha', render: (h) => formatoFechaHora(h.fecha) },

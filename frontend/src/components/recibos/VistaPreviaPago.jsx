@@ -1,8 +1,11 @@
 import { formatoFecha, formatoMoneda } from '../../utils/formato'
 import Etiqueta from '../Etiqueta'
 
+// Vista previa de cómo se aplicaría un pago antes de confirmarlo: desglose por cuota, totales y avisos.
+
 // Resultado de "Calcular pago": todo viene calculado del servidor; aquí solo se muestra.
 export default function VistaPreviaPago({ previa, plazoActual }) {
+    // Avisos en texto según los efectos que informa el servidor (saldar, cuotas nuevas o eliminadas, cambio de plazo).
   const notas = []
   if (previa.saldaPrestamo) notas.push('Con este pago el préstamo queda saldado.')
   if (previa.cuotasNuevas.length) {

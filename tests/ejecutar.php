@@ -16,6 +16,7 @@ $suites = [
     'Reglas de negocio' => __DIR__ . '/reglas_negocio.php',
     'Referencias personales opcionales' => __DIR__ . '/referencias_opcionales.php',
     'Crédito de clientes (límite y clasificación)' => __DIR__ . '/credito_clientes.php',
+    'Usuarios (validaciones)' => __DIR__ . '/usuarios.php',
 ];
 
 $inicio = microtime(true);

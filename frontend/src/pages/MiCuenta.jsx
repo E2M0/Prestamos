@@ -10,6 +10,8 @@ import Etiqueta from '../components/Etiqueta'
 import SeccionForm from '../components/SeccionForm'
 import '../styles/formularios.css'
 
+// Datos de la cuenta con sesión y cambio de contraseña propia. Disponible para todos los roles.
+
 const VACIO = { actual: '', clave: '', confirmarClave: '' }
 
 // Pantalla para cualquier usuario con sesión: cambia su propia contraseña indicando la actual.
@@ -24,6 +26,7 @@ export default function MiCuenta() {
   async function guardar(evento) {
     evento.preventDefault()
     setMensaje(null)
+        // Validaciones locales; el servidor verifica además que la contraseña actual sea correcta.
     const nuevos = validarClave(form.clave, form.confirmarClave)
     if (!form.actual) nuevos.actual = 'Ingrese su contraseña actual.'
     else if (!nuevos.clave && form.clave === form.actual) nuevos.clave = 'La contraseña nueva debe ser distinta de la actual.'

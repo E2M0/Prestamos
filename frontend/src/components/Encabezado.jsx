@@ -4,6 +4,8 @@ import useAutenticacion from '../hooks/useAutenticacion'
 import { tituloDePagina } from '../utils/navegacion'
 import Boton from './Boton'
 
+// Barra superior: título de la página según la ruta, datos del usuario con sesión y botón para salir.
+// onMenu abre el menú lateral en vista móvil.
 export default function Encabezado({ onMenu }) {
   const { pathname } = useLocation()
   const { usuario, cerrarSesion } = useAutenticacion()

@@ -13,9 +13,11 @@ final class DashboardService
     ) {
     }
 
+    /** Devuelve los indicadores, los gráficos y la actividad reciente que muestra el dashboard. */
     public function resumen(): array
     {
         $this->mora->sincronizar(); // la mora y el estado de las cuotas vencidas se actualizan a la fecha de hoy
+        // El mes actual se consulta como rango [primer día, primer día del mes siguiente).
         $hoy = new DateTimeImmutable('today');
         $inicioMes = $hoy->modify('first day of this month');
         $inicioSiguiente = $inicioMes->modify('+1 month');
@@ -26,6 +28,7 @@ final class DashboardService
             $hoy->format('Y-m-d')
         );
 
+        // Los importes se redondean a 2 decimales; React solo los formatea y los muestra.
         return [
             'indicadores' => [
                 'mesActual'        => self::MESES[(int) $hoy->format('n') - 1] . ' ' . $hoy->format('Y'),

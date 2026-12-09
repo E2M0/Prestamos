@@ -4,6 +4,7 @@ import Campo from '../Campo'
 import CampoSelect from '../CampoSelect'
 import { aplicarMascaraTelefono } from '../../utils/documento'
 
+// Cantidad máxima de teléfonos por cliente.
 const MAXIMO = 5
 
 // Lista editable de teléfonos: tipo, número y uno marcado como principal.
@@ -11,6 +12,7 @@ export default function EditorTelefonos({ prefijoId, telefonos, onCambio, errore
   const cambiar = (i, parcial) => onCambio(telefonos.map((t, k) => (k === i ? { ...t, ...parcial } : t)))
   const marcarPrincipal = (i) => onCambio(telefonos.map((t, k) => ({ ...t, principal: k === i })))
   const agregar = () => onCambio([...telefonos, { tipo: 'Celular', numero: '', principal: false }])
+    // Si se quita el teléfono principal, el primero que quede pasa a ser el principal.
   const quitar = (i) => {
     const resto = telefonos.filter((_, k) => k !== i)
     if (resto.length && !resto.some((t) => t.principal)) resto[0] = { ...resto[0], principal: true }

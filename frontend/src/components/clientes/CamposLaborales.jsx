@@ -3,6 +3,7 @@ import { aplicarMascaraTelefono } from '../../utils/documento'
 
 // Datos laborales: empresa, cargo, tiempo, sueldo, teléfono y dirección del trabajo.
 export default function CamposLaborales({ prefijoId, valor, onCambio, errores, soloLectura = false }) {
+    // Los errores del servidor y de validación llegan con la clave 'laboral.<campo>'.
   const e = (campo) => errores[`laboral.${campo}`]
   return (
     <div className="rejilla">

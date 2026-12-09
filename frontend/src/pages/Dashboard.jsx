@@ -10,6 +10,7 @@ import ActividadReciente from '../components/dashboard/ActividadReciente'
 import { GraficoEstados, GraficoIngresos, GraficoTipos } from '../components/dashboard/Graficos'
 import '../styles/dashboard.css'
 
+// Pantalla de inicio: indicadores, gráficos y actividad reciente. Es solo lectura; no calcula montos.
 // Todas las cifras vienen de /api/dashboard (consultas reales a SQL Server).
 export default function Dashboard() {
   const { datos, cargando, error, recargar } = useApi(obtenerResumen)
@@ -31,6 +32,7 @@ export default function Dashboard() {
     )
   }
 
+    // Mora pendiente y cuotas vencidas se resaltan en rojo cuando son mayores que cero.
   const i = datos.indicadores
 
   return (
