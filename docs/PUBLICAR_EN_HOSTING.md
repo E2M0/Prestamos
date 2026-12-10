@@ -15,7 +15,7 @@ en https://www.infinityfree.com antes de registrarse.
 2. **Base de datos.** En el panel, MySQL Databases -> cree una base. Anote: *MySQL Hostname*, nombre completo de la base
    (con prefijo), usuario y clave.
 3. **Importar los scripts.** Abra phpMyAdmin, seleccione la base e importe, en este orden:
-   `database/mysql/01_estructura.sql`, `02_datos_base.sql` y (opcional, datos de ejemplo) `03_datos_prueba.sql`.
+   `database/mysql/01_estructura.sql`, `02_reglas_negocio.sql` y (opcional, datos de ejemplo) `03_datos_prueba.sql`.
 4. **Configuración.** Copie `despliegue/config.hosting.example.php` como `despliegue/config.hosting.php` y complete
    `servidor`, `base`, `usuario` y `clave`. Ese archivo no se sube a Git.
 5. **Armar la carpeta a subir.** En PowerShell, desde la carpeta del proyecto:

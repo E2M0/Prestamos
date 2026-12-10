@@ -1,7 +1,7 @@
 /* =====================================================================
    SISTEMA DE GESTIÓN DE PRÉSTAMOS  -  03_datos_prueba.sql
    Ruta en el proyecto: database/mysql/03_datos_prueba.sql (MySQL / MariaDB)
-   Ejecutar DESPUÉS de 01_estructura.sql y 02_datos_base.sql.
+   Ejecutar DESPUÉS de 01_estructura.sql y 02_reglas_negocio.sql.
 
    Datos FICTICIOS para pruebas: 14 personas (11 clientes y 3 garantes),
    9 préstamos en distintos estados y sus recibos.

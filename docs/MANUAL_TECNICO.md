@@ -60,6 +60,23 @@ Reglas de crédito del cliente: el límite de crédito debe estar entre RD$ 5,00
 al límite (A: más de 1,000,000; B: más de 100,000 hasta 1,000,000; C: hasta 100,000). Se validan en React y PHP, y la base las refuerza con `CHECK`.
 Las referencias personales (0 a 3) y los familiares son opcionales; si se llena una fila, nombre y teléfono son obligatorios.
 
+### Reglas de negocio configurables
+
+Los límites de la operación son políticas de la empresa y no están en el código: viven en las tablas `reglas_negocio` (tasa, monto mínimo, mora, seguro, gasto de cierre e interés total) y `tipos_plazo` (rango de cuotas de cada plazo). El servidor las lee en cada cálculo, así que un cambio en la base se aplica de inmediato, sin tocar ni volver a publicar el programa. Si una regla no existe, no hay límite. Ejemplo con los valores actuales (los cambia el administrador de la base de datos):
+
+```sql
+UPDATE reglas_negocio SET valor = 30  WHERE clave = 'tasa_maxima';               -- tasa mensual máxima (%)
+UPDATE reglas_negocio SET valor = 300 WHERE clave = 'interes_total_maximo_pct';  -- interés total máximo (% del capital)
+
+UPDATE tipos_plazo SET plazo_maximo = 90 WHERE nombre = 'Interdiario';
+UPDATE tipos_plazo SET plazo_maximo = 52 WHERE nombre = 'Semanal';
+UPDATE tipos_plazo SET plazo_maximo = 52 WHERE nombre = 'Intersemanal';
+UPDATE tipos_plazo SET plazo_maximo = 48 WHERE nombre = 'Quincenal';
+UPDATE tipos_plazo SET plazo_maximo = 36 WHERE nombre = 'Mensual';
+```
+
+Los valores iniciales están en `database/02_reglas_negocio.sql` (y `database/mysql/` para MySQL). El programa tiene además un tope fijo de 600 cuotas como protección general.
+
 ## 4. Transacciones
 
 `Database::transaccion(callable)` hace `beginTransaction`, `commit` y `rollback` ante cualquier excepción.

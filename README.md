@@ -61,12 +61,12 @@ los maestros (clientes, préstamos, tipos) **no se eliminan**, cambian de estado
 ## Instalación
 
 1. **Base de datos.** En SQL Server Management Studio ejecute, en este orden, los scripts de la carpeta `database/`:
-   1. `01_estructura.sql` (crea la base `prestamos_db`, tablas y restricciones)
-   2. `02_datos_base.sql` (catálogos y los dos usuarios)
+   1. `01_estructura.sql` (crea la base `prestamos_db`, tablas y restricciones, y carga los datos base: catálogos y los dos usuarios)
+   2. `02_reglas_negocio.sql` (tipos de plazo con su rango de cuotas y los límites de negocio)
    3. `03_datos_prueba.sql` (opcional: clientes, préstamos y recibos de demostración)
 
-   Si ya tiene la base creada, no vuelva a ejecutar `01_estructura.sql` (borra las tablas). Aplique solo las migraciones que falten,
-   en orden: `04_rango_cuotas_por_plazo.sql`, `05_reglas_negocio.sql` y `06_limites_credito_clientes.sql`.
+   `01_estructura.sql` borra y recrea las tablas: ejecútelo solo en una base nueva o cuando quiera reiniciarla. Para cambiar un límite
+   en una base ya creada no hace falta ejecutar scripts, basta un `UPDATE` (ver `docs/MANUAL_TECNICO.md`).
    Para MySQL / MariaDB use los mismos scripts de `database/mysql/` (en phpMyAdmin).
 2. **Configuración del backend.** Copie `backend/src/config/config.example.php` como `backend/src/config/config.php` y ajuste
    el nombre del servidor (`db.servidor`). `config.php` no se sube a Git.
@@ -118,7 +118,7 @@ Termina con código 0 si todo pasa.
 
 Se publica con `publicar.ps1`, que arma la carpeta `publicar\htdocs` (frontend compilado, backend en `app/` y la configuración
 generada desde `despliegue/config.hosting.php`, que no se sube a Git). Después se copia el contenido de `htdocs` al servidor por FTP.
-Las migraciones SQL se ejecutan antes en phpMyAdmin. `GET /api/salud` debe responder `"baseDatos": "conectada"`.
+Los scripts SQL se importan antes en phpMyAdmin. `GET /api/salud` debe responder `"baseDatos": "conectada"`.
 Pasos detallados en [`docs/PUBLICAR_EN_HOSTING.md`](docs/PUBLICAR_EN_HOSTING.md).
 
 ## Estructura
@@ -132,7 +132,7 @@ backend/
   src/controllers/        reciben la petición y responden
   src/services/           reglas de negocio y cálculos
   src/models/             consultas SQL preparadas
-database/                 scripts SQL: estructura, datos base, datos de prueba y migraciones (mysql/ para MySQL)
+database/                 scripts SQL: estructura con datos base, reglas de negocio y datos de prueba (mysql/ para MySQL)
 despliegue/               plantillas de configuración y .htaccess del hosting
 publicar.ps1              arma la carpeta para subir al hosting
 frontend/src/

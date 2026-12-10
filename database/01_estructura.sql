@@ -8,7 +8,7 @@
      2. Borra las tablas del proyecto si ya existían (reinicio limpio).
      3. Crea tablas, llaves, restricciones, índices y secuencias.
 
-   Orden de ejecución:  01_estructura -> 02_datos_base -> 03_datos_prueba
+   Orden de ejecución:  01_estructura -> 02_reglas_negocio -> 03_datos_prueba
    ADVERTENCIA: este script BORRA y recrea las tablas del proyecto.
    ===================================================================== */
 SET NOCOUNT ON;
@@ -440,4 +440,53 @@ CREATE TABLE renovaciones_detalle (
 GO
 
 PRINT 'Estructura creada correctamente en prestamos_db.';
+GO
+
+/* =====================================================================
+   DATOS BASE
+   Catálogos que el sistema necesita para funcionar: usuarios iniciales, tipos de
+   documento, nacionalidades, tipos de amortización y tipos de préstamo.
+   Los tipos de plazo y las reglas de negocio se cargan en 02_reglas_negocio.sql.
+
+   Usuarios de desarrollo (cambiar antes de cualquier uso real):
+       administrador  /  Admin123*
+       cajero         /  Cajero123*
+   ===================================================================== */
+SET XACT_ABORT ON;
+GO
+
+BEGIN TRANSACTION;
+
+/* --- Usuarios (clave_hash generado con password_hash de PHP, bcrypt) --- */
+INSERT INTO usuarios (usuario, nombre, clave_hash, rol) VALUES
+ (N'administrador', N'Administrador del Sistema', N'$2y$10$FJhGfEl1vEEyJp2uxOuo4eQpZVEfUMw.Wg63.1CDkg6zSLp2/.QnS', N'Administrador'),
+ (N'cajero',        N'Cajero Principal',         N'$2y$10$GNv4Mw71ER0PZ6HPwzCrKemCzSDTPEZ.DRo9IPIehzXROYHMf2Zxe',  N'Cajero');
+
+/* --- Tipos de documento: formato único de ingreso y expresión de validación --- */
+INSERT INTO tipos_documento (nombre, mascara, longitud, patron) VALUES
+ (N'Cédula',    N'000-0000000-0', 13, N'^[0-9]{3}-[0-9]{7}-[0-9]$'),
+ (N'RNC',       N'0-00-00000-0',  12, N'^[0-9]-[0-9]{2}-[0-9]{5}-[0-9]$'),
+ (N'Pasaporte', N'Letras y números (6 a 12)', 12, N'^[A-Z0-9]{6,12}$');
+
+/* --- Nacionalidades --- */
+INSERT INTO nacionalidades (nombre) VALUES
+ (N'Dominicana'), (N'Haitiana'), (N'Venezolana'), (N'Colombiana'), (N'Estadounidense'),
+ (N'Española'), (N'Italiana'), (N'Cubana'), (N'Puertorriqueña'), (N'Mexicana');
+
+/* --- Tipos de amortización --- */
+INSERT INTO tipos_amortizacion (codigo, nombre) VALUES
+ (N'ABSOLUTO', N'Saldo absoluto'),
+ (N'INSOLUTO', N'Saldo insoluto'),
+ (N'FIJO',     N'Saldo fijo');
+
+/* --- Tipos de préstamo --- */
+INSERT INTO tipos_prestamo (nombre, descripcion, estado) VALUES
+ (N'Personal',    N'Préstamo para gastos personales',        N'Activo'),
+ (N'Vehículo',    N'Compra o reparación de vehículos',       N'Activo'),
+ (N'Comercial',   N'Capital de trabajo para negocios',       N'Activo'),
+ (N'Educativo',   N'Estudios y capacitación',                N'Inactivo');
+
+COMMIT TRANSACTION;
+
+PRINT 'Datos base cargados correctamente.';
 GO
