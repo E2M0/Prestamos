@@ -31,9 +31,14 @@ La rama `main` usa SQL Server y la rama `Host` (publicada en el hosting) usa MyS
 | Renovación | `renovaciones`, `renovaciones_detalle` |
 
 Integridad: llaves primarias y foráneas, `UNIQUE` en documentos y números (`PR-000001`, `RC-000001` salen de las secuencias
-`seq_prestamo` y `seq_recibo` en SQL Server; en MySQL, de la tabla `secuencias`), y restricciones `CHECK` en estados, importes no negativos y coherencia (por ejemplo,
+`seq_prestamo` y `seq_recibo` en SQL Server; en MySQL, de la tabla `secuencias`), y restricciones `CHECK` en estados, algunos importes no negativos y coherencia (por ejemplo,
 `valor_cuota = capital + interés + seguro + gasto`, `monto_recibido = suma de sus componentes`, lo pagado de cada
-componente ≤ su total). Las tablas de movimiento guardan usuario y fecha de creación (auditoría básica).
+componente ≤ su total). Los importes con CHECK de no negativo (o positivo) son: `clientes.limite_credito`, `clientes_laborales.sueldo`,
+`reglas_negocio.valor`, en `prestamos` el monto, el plazo y el desembolso (mayores que 0) y la tasa, el valor de mora, el seguro, el gasto de cierre y el capital pendiente
+(este además ≤ monto), `prestamos_cuotas.balance`, `recibos_ingreso.monto_recibido` (mayor que 0) y, en `renovaciones_detalle`, el monto cancelado y el descuento.
+Los demás importes (capital, interés, seguro y gasto de cada cuota, y los totales y detalles de los recibos) no tienen un CHECK propio de signo: la base solo
+comprueba que cuadren entre sí. `prestamos`, `recibos_ingreso` y `renovaciones` guardan `usuario_creacion_id` y `fecha_creacion` (fecha y hora); también las tienen
+`clientes` y `clientes_garantes`. Las tablas `prestamos_cuotas`, `recibos_ingreso_detalle` y `renovaciones_detalle` no tienen esos campos propios.
 
 ## 3. Reglas financieras (todas en PHP)
 
@@ -80,10 +85,11 @@ Los valores iniciales están en `database/02_reglas_negocio.sql` (y `database/my
 ## 4. Transacciones
 
 `Database::transaccion(callable)` hace `beginTransaction`, `commit` y `rollback` ante cualquier excepción.
-Se usa en las tres operaciones multi-tabla:
+Se usa en las cuatro operaciones multi-tabla:
 
 | Operación | Qué escribe, todo o nada |
 |---|---|
+| Guardar cliente | cliente y sus teléfonos, datos laborales, familiares y referencias → garante (nuevo o existente) con sus datos y la relación cliente–garante |
 | Guardar préstamo | número por secuencia + cabecera + cuotas (con el cliente bloqueado para validar el límite de crédito) |
 | Aplicar recibo | préstamo bloqueado → cuotas modificadas/eliminadas/generadas → recibo + detalle → capital pendiente y estado |
 | Renovación | clientes y préstamos bloqueados → por cada préstamo anterior: cuotas, recibo y estado «Renovado» → préstamo nuevo con sus cuotas → renovación y detalle |
@@ -93,7 +99,7 @@ en orden de id para evitar bloqueos cruzados.
 
 ## 5. API
 
-Todas las rutas (salvo `ping`, `salud` y `login`) requieren sesión. Respuesta: `{ "ok": true, "datos": ... }` o `{ "ok": false, "mensaje": ..., "errores": { campo: texto } }`.
+Todas las rutas requieren sesión, salvo `ping`, `salud`, `empresa`, `auth/login`, `auth/logout` y `auth/yo`. Respuesta: `{ "ok": true, "datos": ... }` o `{ "ok": false, "mensaje": ..., "errores": { campo: texto } }`.
 
 | Método y ruta | Función |
 |---|---|

@@ -5,7 +5,7 @@ amortización, cobrar con recibos de ingreso (imprimibles, compartibles y por co
 
 Marca del sistema: **ALTÉZZA — Créditos & Préstamos** (logo, nombre y lema configurables; ver «Marca y empresa»).
 
-**Autor:** Elian
+**Autor:** Elian Mercado
 
 ## Ramas del repositorio
 
@@ -24,7 +24,7 @@ Las dos comparten el mismo frontend y casi todo el backend; cambian los modelos,
 | Frontend | React + Vite (JavaScript), React Router DOM, Axios, Lucide React |
 | Backend | PHP 8.3 puro (sin framework ni Composer), API REST, PDO (SQL Server en `main`, MySQL en `Host`) |
 | Base de datos | Microsoft SQL Server (local) y MySQL / MariaDB (publicado) |
-| Correo | PHPMailer (copiado a mano, sin Composer) con SMTP de Gmail |
+| Correo | PHPMailer (incluido en el proyecto, sin Composer) con SMTP de Gmail |
 | Herramientas | Git / GitHub, VS Code |
 
 Reglas de diseño: los cálculos financieros se hacen **solo en PHP** (React únicamente los muestra); toda operación que
@@ -92,9 +92,8 @@ Cámbielas antes de usar el sistema fuera de un entorno de prueba.
 
 ### Correo (opcional)
 
-El envío de recibos por correo usa PHPMailer, que se descarga manualmente (no se usa Composer): copie los archivos de
-`src` de PHPMailer en `backend/lib/PHPMailer/src` y complete el bloque `correo` de `config.php` (servidor SMTP, usuario y
-contraseña de aplicación de Gmail). Sin esa configuración, el botón de correo responde que no está disponible.
+El envío de recibos por correo usa PHPMailer, que ya está incluido en `backend/lib/PHPMailer/src` (no se usa Composer y no hay que
+copiarlo). Solo complete el bloque `correo` de `config.php` (servidor SMTP, usuario y contraseña de aplicación de Gmail). Sin esa configuración, el botón de correo responde que no está disponible.
 El correo lleva el diseño de la empresa con el logo incrustado; Gmail puede ocultar las imágenes si el mensaje cae en spam
 hasta que se marque como «no es spam».
 
@@ -153,12 +152,12 @@ docs/                     documentación (ver abajo)
 | [`docs/PUBLICAR_EN_HOSTING.md`](docs/PUBLICAR_EN_HOSTING.md) | Publicación en el hosting (rama `Host`) |
 | [`docs/REGISTRO.md`](docs/REGISTRO.md) | Funcionalidades del sistema y cómo se verificaron |
 
-## Limitaciones conocidas
+## Alcance y mejoras futuras
 
-- No hay pantalla para anular recibos (el estado «Anulado» existe en la base de datos).
-- La sesión no tiene un tiempo máximo de inactividad en el servidor: dura mientras el navegador siga abierto (la cookie se borra al cerrarlo).
-- Los CHECK de la base se probaron en SQL Server y se verificó que MariaDB los guarda; en MySQL anterior a 8.0.16 se ignoran y queda
+- Agregar una pantalla para anular recibos (el estado «Anulado» ya existe en la base de datos).
+- Agregar un tiempo máximo de inactividad de la sesión en el servidor: hoy la sesión dura mientras el navegador siga abierto (la cookie se borra al cerrarlo).
+- Probar los CHECK de la base en MySQL anterior a 8.0.16: se probaron en SQL Server y se verificó que MariaDB los guarda; en MySQL anterior a 8.0.16 se ignoran y queda
   la validación de PHP.
-- Si se cargan datos de prueba en MySQL, hay que dejar el contador de `secuencias` en el mayor número usado; si no, al crear un
+- Ajustar automáticamente el contador de `secuencias` al cargar datos de prueba en MySQL: hoy hay que dejarlo en el mayor número usado; si no, al crear un
   préstamo o recibo falla con «Duplicate entry».
-- En saldo fijo solo existen las cuotas ya generadas; los intereses futuros no generados no entran en el «balance general».
+- Incluir en el «balance general» los intereses futuros del saldo fijo: hoy solo existen las cuotas ya generadas, por lo que esos intereses no entran.

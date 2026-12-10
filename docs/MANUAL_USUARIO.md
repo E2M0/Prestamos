@@ -49,7 +49,7 @@ Si un dato los supera, el campo se marca en rojo con el motivo y no se puede cal
 | Mora en monto fijo | Hasta 5 % del monto del préstamo |
 | Seguro total | Hasta 10 % del monto |
 | Gasto de cierre | Hasta 10 % del monto |
-| Interés total del préstamo | Hasta 300 % del capital (se comprueba al calcular la tabla) |
+| Interés total del préstamo | Hasta 300 % del capital (se comprueba al calcular la tabla; en saldo fijo, solo sobre la primera cuota) |
 
 La cantidad de cuotas depende del tipo de plazo, por eso se elige primero el tipo de plazo: diario de 15 a 365, interdiario de 10 a 90, semanal de 4 a 52, intersemanal de 2 a 52, quincenal de 2 a 48, mensual de 1 a 36, trimestral de 1 a 40, semestral de 1 a 20 y anual de 1 a 15.
 

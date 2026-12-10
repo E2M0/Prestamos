@@ -29,9 +29,8 @@ Resumen de lo que incluye el sistema, por módulo, y de cómo se verificó el c�
 
 ## Verificación
 
-- Las pruebas automáticas (`php tests/ejecutar.php`) ejecutan más de 300,000 verificaciones sobre el cálculo de amortizaciones, pagos, cancelaciones, reglas de negocio reglas de crédito y reglas de usuarios (contraseña, nombre, roles y protección del administrador). No necesitan base de datos.
-- El motor de amortización se comparó con una referencia exacta en 4,009 casos sin diferencias.
-- El motor de pagos se probó con unos 57,000 pagos simulados, sin errores en las invariantes, y la renovación con 7,200 planes simulados.
+- Las pruebas automáticas (`php tests/ejecutar.php`) ejecutan 302,030 verificaciones sobre el cálculo de amortizaciones, pagos, cancelaciones, reglas de negocio reglas de crédito y reglas de usuarios (contraseña, nombre, roles y protección del administrador). No necesitan base de datos.
+- El motor de pagos se probó con 6,198 pagos simulados, sin errores en las invariantes, y la cancelación por renovación con 900 cancelaciones simuladas.
 - Las pruebas también detectan un error introducido a propósito.
 - Una auditoría del código revisó la consola, las credenciales, el uso de consultas preparadas y las funciones no disponibles.
 - Los scripts SQL cargan datos de prueba (14 personas, 11 clientes, 9 préstamos, 72 cuotas y 35 recibos).
