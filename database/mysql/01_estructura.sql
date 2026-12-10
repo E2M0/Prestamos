@@ -7,7 +7,7 @@
    NO crea la base de datos: en un hosting se crea desde el panel y se selecciona antes
    de importar este archivo (phpMyAdmin -> elegir la base -> Importar).
 
-   Orden de ejecución:  01_estructura -> 02_datos_base -> 03_datos_prueba (opcional)
+   Orden de ejecución:  01_estructura -> 02_reglas_negocio -> 03_datos_prueba (opcional)
    ADVERTENCIA: este script BORRA y recrea las tablas del proyecto.
    ===================================================================== */
 SET NAMES utf8mb4;
@@ -427,3 +427,46 @@ CREATE TABLE renovaciones_detalle (
     CONSTRAINT ck_renovdet_montos   CHECK (monto_cancelado >= 0 AND descuento >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+/* =====================================================================
+   DATOS BASE
+   Catálogos que el sistema necesita para funcionar: usuarios iniciales, tipos de
+   documento, nacionalidades, tipos de amortización y tipos de préstamo.
+   Los tipos de plazo y las reglas de negocio se cargan en 02_reglas_negocio.sql.
+
+   Usuarios de desarrollo (cambiar antes de cualquier uso real):
+       administrador  /  Admin123*
+       cajero         /  Cajero123*
+   ===================================================================== */
+SET NAMES utf8mb4;
+START TRANSACTION;
+
+/* --- Usuarios (clave_hash generado con password_hash de PHP, bcrypt) --- */
+INSERT INTO usuarios (usuario, nombre, clave_hash, rol) VALUES
+ ('administrador', 'Administrador del Sistema', '$2y$10$FJhGfEl1vEEyJp2uxOuo4eQpZVEfUMw.Wg63.1CDkg6zSLp2/.QnS', 'Administrador'),
+ ('cajero',        'Cajero Principal',         '$2y$10$GNv4Mw71ER0PZ6HPwzCrKemCzSDTPEZ.DRo9IPIehzXROYHMf2Zxe',  'Cajero');
+
+/* --- Tipos de documento: formato único de ingreso y expresión de validación --- */
+INSERT INTO tipos_documento (nombre, mascara, longitud, patron) VALUES
+ ('Cédula',    '000-0000000-0', 13, '^[0-9]{3}-[0-9]{7}-[0-9]$'),
+ ('RNC',       '0-00-00000-0',  12, '^[0-9]-[0-9]{2}-[0-9]{5}-[0-9]$'),
+ ('Pasaporte', 'Letras y números (6 a 12)', 12, '^[A-Z0-9]{6,12}$');
+
+/* --- Nacionalidades --- */
+INSERT INTO nacionalidades (nombre) VALUES
+ ('Dominicana'), ('Haitiana'), ('Venezolana'), ('Colombiana'), ('Estadounidense'),
+ ('Española'), ('Italiana'), ('Cubana'), ('Puertorriqueña'), ('Mexicana');
+
+/* --- Tipos de amortización --- */
+INSERT INTO tipos_amortizacion (codigo, nombre) VALUES
+ ('ABSOLUTO', 'Saldo absoluto'),
+ ('INSOLUTO', 'Saldo insoluto'),
+ ('FIJO',     'Saldo fijo');
+
+/* --- Tipos de préstamo --- */
+INSERT INTO tipos_prestamo (nombre, descripcion, estado) VALUES
+ ('Personal',    'Préstamo para gastos personales',        'Activo'),
+ ('Vehículo',    'Compra o reparación de vehículos',       'Activo'),
+ ('Comercial',   'Capital de trabajo para negocios',       'Activo'),
+ ('Educativo',   'Estudios y capacitación',                'Inactivo');
+
+COMMIT;

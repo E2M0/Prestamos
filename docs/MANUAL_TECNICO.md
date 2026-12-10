@@ -31,9 +31,14 @@ La rama `main` usa SQL Server y la rama `Host` (publicada en el hosting) usa MyS
 | Renovación | `renovaciones`, `renovaciones_detalle` |
 
 Integridad: llaves primarias y foráneas, `UNIQUE` en documentos y números (`PR-000001`, `RC-000001` salen de las secuencias
-`seq_prestamo` y `seq_recibo` en SQL Server; en MySQL, de la tabla `secuencias`), y restricciones `CHECK` en estados, importes no negativos y coherencia (por ejemplo,
+`seq_prestamo` y `seq_recibo` en SQL Server; en MySQL, de la tabla `secuencias`), y restricciones `CHECK` en estados, algunos importes no negativos y coherencia (por ejemplo,
 `valor_cuota = capital + interés + seguro + gasto`, `monto_recibido = suma de sus componentes`, lo pagado de cada
-componente ≤ su total). Las tablas de movimiento guardan usuario y fecha de creación (auditoría básica).
+componente ≤ su total). Los importes con CHECK de no negativo (o positivo) son: `clientes.limite_credito`, `clientes_laborales.sueldo`,
+`reglas_negocio.valor`, en `prestamos` el monto, el plazo y el desembolso (mayores que 0) y la tasa, el valor de mora, el seguro, el gasto de cierre y el capital pendiente
+(este además ≤ monto), `prestamos_cuotas.balance`, `recibos_ingreso.monto_recibido` (mayor que 0) y, en `renovaciones_detalle`, el monto cancelado y el descuento.
+Los demás importes (capital, interés, seguro y gasto de cada cuota, y los totales y detalles de los recibos) no tienen un CHECK propio de signo: la base solo
+comprueba que cuadren entre sí. `prestamos`, `recibos_ingreso` y `renovaciones` guardan `usuario_creacion_id` y `fecha_creacion` (fecha y hora); también las tienen
+`clientes` y `clientes_garantes`. Las tablas `prestamos_cuotas`, `recibos_ingreso_detalle` y `renovaciones_detalle` no tienen esos campos propios.
 
 ## 3. Reglas financieras (todas en PHP)
 
@@ -60,13 +65,31 @@ Reglas de crédito del cliente: el límite de crédito debe estar entre RD$ 5,00
 al límite (A: más de 1,000,000; B: más de 100,000 hasta 1,000,000; C: hasta 100,000). Se validan en React y PHP, y la base las refuerza con `CHECK`.
 Las referencias personales (0 a 3) y los familiares son opcionales; si se llena una fila, nombre y teléfono son obligatorios.
 
+### Reglas de negocio configurables
+
+Los límites de la operación son políticas de la empresa y no están en el código: viven en las tablas `reglas_negocio` (tasa, monto mínimo, mora, seguro, gasto de cierre e interés total) y `tipos_plazo` (rango de cuotas de cada plazo). El servidor las lee en cada cálculo, así que un cambio en la base se aplica de inmediato, sin tocar ni volver a publicar el programa. Si una regla no existe, no hay límite. Ejemplo con los valores actuales (los cambia el administrador de la base de datos):
+
+```sql
+UPDATE reglas_negocio SET valor = 30  WHERE clave = 'tasa_maxima';               -- tasa mensual máxima (%)
+UPDATE reglas_negocio SET valor = 300 WHERE clave = 'interes_total_maximo_pct';  -- interés total máximo (% del capital)
+
+UPDATE tipos_plazo SET plazo_maximo = 90 WHERE nombre = 'Interdiario';
+UPDATE tipos_plazo SET plazo_maximo = 52 WHERE nombre = 'Semanal';
+UPDATE tipos_plazo SET plazo_maximo = 52 WHERE nombre = 'Intersemanal';
+UPDATE tipos_plazo SET plazo_maximo = 48 WHERE nombre = 'Quincenal';
+UPDATE tipos_plazo SET plazo_maximo = 36 WHERE nombre = 'Mensual';
+```
+
+Los valores iniciales están en `database/02_reglas_negocio.sql` (y `database/mysql/` para MySQL). El programa tiene además un tope fijo de 600 cuotas como protección general.
+
 ## 4. Transacciones
 
 `Database::transaccion(callable)` hace `beginTransaction`, `commit` y `rollback` ante cualquier excepción.
-Se usa en las tres operaciones multi-tabla:
+Se usa en las cuatro operaciones multi-tabla:
 
 | Operación | Qué escribe, todo o nada |
 |---|---|
+| Guardar cliente | cliente y sus teléfonos, datos laborales, familiares y referencias → garante (nuevo o existente) con sus datos y la relación cliente–garante |
 | Guardar préstamo | número por secuencia + cabecera + cuotas (con el cliente bloqueado para validar el límite de crédito) |
 | Aplicar recibo | préstamo bloqueado → cuotas modificadas/eliminadas/generadas → recibo + detalle → capital pendiente y estado |
 | Renovación | clientes y préstamos bloqueados → por cada préstamo anterior: cuotas, recibo y estado «Renovado» → préstamo nuevo con sus cuotas → renovación y detalle |
@@ -76,7 +99,7 @@ en orden de id para evitar bloqueos cruzados.
 
 ## 5. API
 
-Todas las rutas (salvo `ping`, `salud` y `login`) requieren sesión. Respuesta: `{ "ok": true, "datos": ... }` o `{ "ok": false, "mensaje": ..., "errores": { campo: texto } }`.
+Todas las rutas requieren sesión, salvo `ping`, `salud`, `empresa`, `auth/login`, `auth/logout` y `auth/yo`. Respuesta: `{ "ok": true, "datos": ... }` o `{ "ok": false, "mensaje": ..., "errores": { campo: texto } }`.
 
 | Método y ruta | Función |
 |---|---|

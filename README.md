@@ -5,7 +5,7 @@ amortización, cobrar con recibos de ingreso (imprimibles, compartibles y por co
 
 Marca del sistema: **ALTÉZZA — Créditos & Préstamos** (logo, nombre y lema configurables; ver «Marca y empresa»).
 
-**Autor:** Elian
+**Autor:** Elian Mercado
 
 ## Ramas del repositorio
 
@@ -24,7 +24,7 @@ Las dos comparten el mismo frontend y casi todo el backend; cambian los modelos,
 | Frontend | React + Vite (JavaScript), React Router DOM, Axios, Lucide React |
 | Backend | PHP 8.3 puro (sin framework ni Composer), API REST, PDO (SQL Server en `main`, MySQL en `Host`) |
 | Base de datos | Microsoft SQL Server (local) y MySQL / MariaDB (publicado) |
-| Correo | PHPMailer (copiado a mano, sin Composer) con SMTP de Gmail |
+| Correo | PHPMailer (incluido en el proyecto, sin Composer) con SMTP de Gmail |
 | Herramientas | Git / GitHub, VS Code |
 
 Reglas de diseño: los cálculos financieros se hacen **solo en PHP** (React únicamente los muestra); toda operación que
@@ -61,12 +61,12 @@ los maestros (clientes, préstamos, tipos) **no se eliminan**, cambian de estado
 ## Instalación
 
 1. **Base de datos.** En SQL Server Management Studio ejecute, en este orden, los scripts de la carpeta `database/`:
-   1. `01_estructura.sql` (crea la base `prestamos_db`, tablas y restricciones)
-   2. `02_datos_base.sql` (catálogos y los dos usuarios)
+   1. `01_estructura.sql` (crea la base `prestamos_db`, tablas y restricciones, y carga los datos base: catálogos y los dos usuarios)
+   2. `02_reglas_negocio.sql` (tipos de plazo con su rango de cuotas y los límites de negocio)
    3. `03_datos_prueba.sql` (opcional: clientes, préstamos y recibos de demostración)
 
-   Si ya tiene la base creada, no vuelva a ejecutar `01_estructura.sql` (borra las tablas). Aplique solo las migraciones que falten,
-   en orden: `04_rango_cuotas_por_plazo.sql`, `05_reglas_negocio.sql` y `06_limites_credito_clientes.sql`.
+   `01_estructura.sql` borra y recrea las tablas: ejecútelo solo en una base nueva o cuando quiera reiniciarla. Para cambiar un límite
+   en una base ya creada no hace falta ejecutar scripts, basta un `UPDATE` (ver `docs/MANUAL_TECNICO.md`).
    Para MySQL / MariaDB use los mismos scripts de `database/mysql/` (en phpMyAdmin).
 2. **Configuración del backend.** Copie `backend/src/config/config.example.php` como `backend/src/config/config.php` y ajuste
    el nombre del servidor (`db.servidor`). `config.php` no se sube a Git.
@@ -92,9 +92,8 @@ Cámbielas antes de usar el sistema fuera de un entorno de prueba.
 
 ### Correo (opcional)
 
-El envío de recibos por correo usa PHPMailer, que se descarga manualmente (no se usa Composer): copie los archivos de
-`src` de PHPMailer en `backend/lib/PHPMailer/src` y complete el bloque `correo` de `config.php` (servidor SMTP, usuario y
-contraseña de aplicación de Gmail). Sin esa configuración, el botón de correo responde que no está disponible.
+El envío de recibos por correo usa PHPMailer, que ya está incluido en `backend/lib/PHPMailer/src` (no se usa Composer y no hay que
+copiarlo). Solo complete el bloque `correo` de `config.php` (servidor SMTP, usuario y contraseña de aplicación de Gmail). Sin esa configuración, el botón de correo responde que no está disponible.
 El correo lleva el diseño de la empresa con el logo incrustado; Gmail puede ocultar las imágenes si el mensaje cae en spam
 hasta que se marque como «no es spam».
 
@@ -118,7 +117,7 @@ Termina con código 0 si todo pasa.
 
 Se publica con `publicar.ps1`, que arma la carpeta `publicar\htdocs` (frontend compilado, backend en `app/` y la configuración
 generada desde `despliegue/config.hosting.php`, que no se sube a Git). Después se copia el contenido de `htdocs` al servidor por FTP.
-Las migraciones SQL se ejecutan antes en phpMyAdmin. `GET /api/salud` debe responder `"baseDatos": "conectada"`.
+Los scripts SQL se importan antes en phpMyAdmin. `GET /api/salud` debe responder `"baseDatos": "conectada"`.
 Pasos detallados en [`docs/PUBLICAR_EN_HOSTING.md`](docs/PUBLICAR_EN_HOSTING.md).
 
 ## Estructura
@@ -132,7 +131,7 @@ backend/
   src/controllers/        reciben la petición y responden
   src/services/           reglas de negocio y cálculos
   src/models/             consultas SQL preparadas
-database/                 scripts SQL: estructura, datos base, datos de prueba y migraciones (mysql/ para MySQL)
+database/                 scripts SQL: estructura con datos base, reglas de negocio y datos de prueba (mysql/ para MySQL)
 despliegue/               plantillas de configuración y .htaccess del hosting
 publicar.ps1              arma la carpeta para subir al hosting
 frontend/src/
@@ -153,12 +152,12 @@ docs/                     documentación (ver abajo)
 | [`docs/PUBLICAR_EN_HOSTING.md`](docs/PUBLICAR_EN_HOSTING.md) | Publicación en el hosting (rama `Host`) |
 | [`docs/REGISTRO.md`](docs/REGISTRO.md) | Funcionalidades del sistema y cómo se verificaron |
 
-## Limitaciones conocidas
+## Alcance y mejoras futuras
 
-- No hay pantalla para anular recibos (el estado «Anulado» existe en la base de datos).
-- La sesión no tiene un tiempo máximo de inactividad en el servidor: dura mientras el navegador siga abierto (la cookie se borra al cerrarlo).
-- Los CHECK de la base se probaron en SQL Server y se verificó que MariaDB los guarda; en MySQL anterior a 8.0.16 se ignoran y queda
+- Agregar una pantalla para anular recibos (el estado «Anulado» ya existe en la base de datos).
+- Agregar un tiempo máximo de inactividad de la sesión en el servidor: hoy la sesión dura mientras el navegador siga abierto (la cookie se borra al cerrarlo).
+- Probar los CHECK de la base en MySQL anterior a 8.0.16: se probaron en SQL Server y se verificó que MariaDB los guarda; en MySQL anterior a 8.0.16 se ignoran y queda
   la validación de PHP.
-- Si se cargan datos de prueba en MySQL, hay que dejar el contador de `secuencias` en el mayor número usado; si no, al crear un
+- Ajustar automáticamente el contador de `secuencias` al cargar datos de prueba en MySQL: hoy hay que dejarlo en el mayor número usado; si no, al crear un
   préstamo o recibo falla con «Duplicate entry».
-- En saldo fijo solo existen las cuotas ya generadas; los intereses futuros no generados no entran en el «balance general».
+- Incluir en el «balance general» los intereses futuros del saldo fijo: hoy solo existen las cuotas ya generadas, por lo que esos intereses no entran.

@@ -38,6 +38,21 @@ La lista muestra los tipos con su cantidad de préstamos. *Nuevo* y *Editar* abr
 
 > En **saldo fijo** solo se muestra la primera cuota: las demás se generan al saldar la anterior.
 
+### Límites que valida el sistema al abrir un préstamo
+Si un dato los supera, el campo se marca en rojo con el motivo y no se puede calcular ni guardar. Estos valores son políticas de la empresa guardadas en la base (`reglas_negocio`). Si la empresa cambia su política, el administrador de la base de datos los modifica sin cambiar el programa.
+
+| Dato | Límite |
+|---|---|
+| Tasa de interés | De 0.5 % a 30 % mensual |
+| Monto | Mínimo RD$ 1,000 y no más que el límite de crédito disponible del cliente |
+| Mora en porcentaje | Hasta 10 % de la cuota |
+| Mora en monto fijo | Hasta 5 % del monto del préstamo |
+| Seguro total | Hasta 10 % del monto |
+| Gasto de cierre | Hasta 10 % del monto |
+| Interés total del préstamo | Hasta 300 % del capital (se comprueba al calcular la tabla; en saldo fijo, solo sobre la primera cuota) |
+
+La cantidad de cuotas depende del tipo de plazo, por eso se elige primero el tipo de plazo: diario de 15 a 365, interdiario de 10 a 90, semanal de 4 a 52, intersemanal de 2 a 52, quincenal de 2 a 48, mensual de 1 a 36, trimestral de 1 a 40, semestral de 1 a 20 y anual de 1 a 15.
+
 ## Recibos de ingreso (cobros)
 1. **Seleccionar préstamo** (por número, cliente o documento). Verá el resumen, la mora pendiente, las cuotas y los recibos anteriores.
 2. Elija el **tipo de pago**:

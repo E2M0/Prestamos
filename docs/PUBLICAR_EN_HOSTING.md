@@ -4,6 +4,9 @@ Esta versión usa **MySQL / MariaDB** en lugar de SQL Server para poder alojarse
 compartido. El PHP, el React y toda la lógica de cálculo son los mismos. Los scripts SQL de SQL Server
 siguen en `database/` y los de MySQL están en `database/mysql/`.
 
+La rama para publicar es **`Host`** (MySQL / MariaDB); la rama `main` usa SQL Server y es la de desarrollo local. Antes de publicar,
+pase los cambios de `main` a `Host` con `git merge main` y ejecute `publicar.ps1` estando en `Host`.
+
 > La versión MySQL está publicada y funcionando en InfinityFree. Los cálculos (pruebas automáticas) no dependen de la base de datos. Al final hay una lista para comprobar el sitio después de publicar.
 
 ## Hosting sugerido: InfinityFree (gratis, sin tarjeta)
@@ -15,7 +18,7 @@ en https://www.infinityfree.com antes de registrarse.
 2. **Base de datos.** En el panel, MySQL Databases -> cree una base. Anote: *MySQL Hostname*, nombre completo de la base
    (con prefijo), usuario y clave.
 3. **Importar los scripts.** Abra phpMyAdmin, seleccione la base e importe, en este orden:
-   `database/mysql/01_estructura.sql`, `02_datos_base.sql` y (opcional, datos de ejemplo) `03_datos_prueba.sql`.
+   `database/mysql/01_estructura.sql`, `02_reglas_negocio.sql` y (opcional, datos de ejemplo) `03_datos_prueba.sql`.
 4. **Configuración.** Copie `despliegue/config.hosting.example.php` como `despliegue/config.hosting.php` y complete
    `servidor`, `base`, `usuario` y `clave`. Ese archivo no se sube a Git.
 5. **Armar la carpeta a subir.** En PowerShell, desde la carpeta del proyecto:
@@ -57,7 +60,7 @@ UPDATE usuarios SET clave_hash = 'PEGUE_EL_HASH' WHERE usuario = 'administrador'
 | Autenticación de Windows | usuario y clave de MySQL |
 
 ## Lista de comprobación tras publicar
-1. El login funciona y el dashboard muestra cifras (si cargó `03_datos_prueba.sql`: 11 clientes, 6 préstamos activos).
+1. El login funciona y el dashboard muestra cifras (si cargó `03_datos_prueba.sql`: 11 clientes, 7 préstamos activos).
 2. `https://su-sitio/api/salud` responde `baseDatos: conectada`.
 3. Entrar como administrador, abrir Usuarios y Mi cuenta.
 4. Crear un cliente y buscarlo en el modal.
