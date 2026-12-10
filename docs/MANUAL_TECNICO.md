@@ -132,7 +132,7 @@ Todas las rutas requieren sesión, salvo `ping`, `salud`, `empresa`, `auth/login
 
 ## 7. Seguridad
 
-Consultas preparadas en todo el backend; contraseñas con `password_hash`; cookie `HttpOnly`, `SameSite=Lax` y `Secure` (se activa sola cuando la petición llega por HTTPS); `config.php` fuera de Git; errores
+Consultas preparadas en todo el backend; contraseñas con `password_hash`; cookie `HttpOnly`, `SameSite=Lax` y `Secure` (se activa sola cuando la petición llega por HTTPS); credenciales fuera de Git (la base de datos y el correo están solo en `backend/src/config/config.php` y `despliegue/config.hosting.php`, ambos en `.gitignore`; en el repositorio solo hay las plantillas `config.example.php` y `config.hosting.example.php`, con valores de relleno); errores
 internos solo en el log; validación del lado del servidor aunque ya exista en React. Al publicar se cambian las contraseñas
 iniciales y se configuran los orígenes CORS reales.
 
